@@ -78,6 +78,7 @@ def create_app(dataset_dir=None):
     @asynccontextmanager
     async def lifespan(application):
         manifest = json.loads((directory / "manifest.json").read_text(encoding="utf-8"))
+        application.state.manifest = manifest
         application.state.dataset_hash = manifest["dataset_sha256"]
         with connect() as db:
             db.execute("SELECT id FROM articles LIMIT 1").fetchone()
@@ -105,6 +106,23 @@ def create_app(dataset_dir=None):
     @application.get("/health")
     def health():
         return {"status": "ok"}
+
+    @application.get("/v1/meta/dataset")
+    def dataset_meta():
+        manifest = application.state.manifest
+        record_count = max(1, int(manifest["record_count"]))
+        bytes_by_width = manifest["image_bytes_by_width"]
+        return {
+            "seed": manifest["seed"],
+            "record_count": manifest["record_count"],
+            "dataset_sha256": manifest["dataset_sha256"],
+            "format": "webp",
+            "widths": list(WIDTHS),
+            "image_bytes_by_width": bytes_by_width,
+            "avg_image_bytes_by_width": {
+                k: round(int(v) / record_count) for k, v in bytes_by_width.items()
+            },
+        }
 
     @application.get("/v1/articles")
     def page(
@@ -144,13 +162,24 @@ def create_app(dataset_dir=None):
         if width not in WIDTHS:
             raise HTTPException(400, "width must be 360, 720 or 1080")
         with connect() as db:
-            row = db.execute(
-                "SELECT etag FROM images WHERE article_id = ? AND width = ?", (id, width)
-            ).fetchone()
+            rows = db.execute(
+                "SELECT width, etag, byte_count FROM images WHERE article_id = ? AND width IN (?, 1080)",
+                (id, width),
+            ).fetchall()
+        by_width = {int(r["width"]): r for r in rows}
+        row = by_width.get(width)
         if row is None:
             raise HTTPException(404, "Image not found")
+        baseline_bytes = int(by_width[1080]["byte_count"]) if 1080 in by_width else int(row["byte_count"])
         etag = '"' + row["etag"] + '"'
-        headers = {"Cache-Control": IMAGE_CACHE, "ETag": etag}
+        headers = {
+            "Cache-Control": IMAGE_CACHE,
+            "ETag": etag,
+            "X-Image-Width": str(width),
+            "X-Image-Format": "webp",
+            "X-Image-Bytes": str(int(row["byte_count"])),
+            "X-Image-Baseline-Bytes": str(baseline_bytes),
+        }
         if matches_etag(request, etag):
             return Response(status_code=304, headers=headers)
         path = directory / "images" / str(width) / f"{id}.webp"

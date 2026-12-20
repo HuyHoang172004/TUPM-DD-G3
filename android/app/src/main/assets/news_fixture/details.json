@@ -1,272 +1,272 @@
 [
   {
     "id": 1,
-    "title": "Tin công nghệ 00001",
-    "summary": "Bản tin tổng quan về thiết bị và dịch vụ số.",
+    "title": "Doanh nghiệp Việt tăng tốc ứng dụng công nghệ AI tạo sinh vào vận hành",
+    "summary": "Nhiều ngân hàng, hãng bán lẻ và đơn vị viễn thông đẩy mạnh triển khai trợ lý AI nội bộ giúp rút ngắn 40% thời gian xử lý yêu cầu khách hàng.",
     "category": "Technology",
-    "published_at": "2026-01-01T00:00:00Z",
+    "published_at": "2026-01-01T07:00:00Z",
     "image_path": "/v1/images/1",
-    "body": "Bản tin mẫu số 00001 thuộc nhóm công nghệ. Ấn bản tổng quan giới thiệu chủ đề thiết bị và dịch vụ số.\n\nNội dung tổng hợp dùng để kiểm thử hiển thị, tìm kiếm và đọc ngoại tuyến. Đoạn tiếp theo giúp phân biệt phần nội dung chi tiết với bản tóm tắt."
+    "body": "HÀ NỘI — Khảo sát quý I của Hiệp hội Phần mềm và Dịch vụ CNTT ghi nhận tỷ lệ doanh nghiệp vừa và lớn đưa trí tuệ nhân tạo tạo sinh vào quy trình thực tế tăng gấp đôi so với cùng kỳ năm trước.\n\nThay vì chỉ thử nghiệm chatbot trả lời tự động, nhiều đơn vị đã tích hợp mô hình ngôn ngữ vào hệ thống phân tích hợp đồng, rà soát mã nguồn và tổng hợp báo cáo tài chính theo thời gian thực. Tại một ngân hàng thương mại ở Hà Nội, hệ thống tra cứu quy định nội bộ giúp giao dịch viên giảm thời gian tìm kiếm thông tin từ 6 phút xuống còn chưa đầy 20 giây.\n\nCác chuyên gia nhận định thách thức lớn nhất hiện nay không nằm ở thuật toán mà ở chất lượng dữ liệu sạch và cơ chế bảo mật thông tin khách hàng. Nhiều doanh nghiệp chọn hướng triển khai mô hình cỡ nhỏ trên hạ tầng đám mây riêng để kiểm soát chi phí suy luận và tuân thủ quy định lưu trữ dữ liệu trong nước.\n\nDự báo trong 12 tháng tới, chi tiêu cho hạ tầng điện toán biên và công cụ tối ưu hóa hiệu năng ứng dụng di động sẽ tiếp tục chiếm tỷ trọng lớn trong ngân sách chuyển đổi số."
   },
   {
     "id": 2,
-    "title": "Tin khoa học 00002",
-    "summary": "Bản tin tổng quan về nghiên cứu và môi trường.",
+    "title": "Điện gió ngoài khơi miền Trung đạt kỷ lục sản lượng trong mùa gió Đông Bắc",
+    "summary": "Các cụm tua-bin công suất lớn duy trì hệ số khả dụng trên 96%, đóng góp nguồn điện sạch ổn định cho lưới điện quốc gia vào giờ cao điểm.",
     "category": "Science",
-    "published_at": "2026-01-01T00:01:00Z",
+    "published_at": "2026-01-01T07:07:00Z",
     "image_path": "/v1/images/2",
-    "body": "Bản tin mẫu số 00002 thuộc nhóm khoa học. Ấn bản tổng quan giới thiệu chủ đề nghiên cứu và môi trường.\n\nNội dung tổng hợp dùng để kiểm thử hiển thị, tìm kiếm và đọc ngoại tuyến. Đoạn tiếp theo giúp phân biệt phần nội dung chi tiết với bản tóm tắt."
+    "body": "BÌNH THUẬN — Dữ liệu vận hành mới nhất từ cụm dự án điện gió ven biển và ngoài khơi cho thấy sản lượng phát điện quý I tăng 19% so với kế hoạch nhờ tốc độ gió duy trì đều đặn.\n\nHệ thống cảm biến rung và dự báo khí tượng độ phân giải cao giúp trung tâm điều độ dự tính chính xác sản lượng trước 48 giờ, giảm đáng kể tình trạng phải cắt giảm công suất đột ngột do quá tải đường dây.\n\nCác nhà khoa học năng lượng đánh giá tiềm năng gió ngoài khơi dọc bờ biển Nam Trung Bộ thuộc nhóm tốt nhất Đông Nam Á, đủ điều kiện phát triển các tổ hợp sản xuất hydro xanh trong thập kỷ tới.\n\nCùng với đầu tư lưới truyền tải 500 kV, việc kết hợp hệ thống pin tích năng quy mô lớn đang được nghiên cứu để nâng tỷ trọng năng lượng tái tạo lên trên 35% vào năm 2030."
   },
   {
     "id": 3,
-    "title": "Tin kinh doanh 00003",
-    "summary": "Bản tin chuyên đề về thị trường và sản xuất.",
+    "title": "Xuất khẩu cà phê đặc sản lập đỉnh mới nhờ đầu tư chế biến sâu",
+    "summary": "Giá xuất khẩu bình quân tăng 22% so với năm ngoái khi nhiều doanh nghiệp Tây Nguyên chuyển từ bán nhân xô sang rang xay và đóng gói mang thương hiệu riêng.",
     "category": "Business",
-    "published_at": "2026-01-01T00:02:00Z",
+    "published_at": "2026-01-01T07:14:00Z",
     "image_path": "/v1/images/3",
-    "body": "Bản tin mẫu số 00003 thuộc nhóm kinh doanh. Ấn bản chuyên đề giới thiệu chủ đề thị trường và sản xuất.\n\nNội dung tổng hợp dùng để kiểm thử hiển thị, tìm kiếm và đọc ngoại tuyến. Đoạn tiếp theo giúp phân biệt phần nội dung chi tiết với bản tóm tắt."
+    "body": "ĐẮK LẮK — Trong ba tháng đầu năm, kim ngạch xuất khẩu cà phê của nhiều hợp tác xã và doanh nghiệp chế biến sâu tăng mạnh nhờ đáp ứng chuẩn truy xuất nguồn gốc không gây mất rừng của thị trường châu Âu.\n\nThay vì bán nguyên liệu thô phụ thuộc biến động sàn giao dịch quốc tế, các nhà máy mới tại Buôn Ma Thuột và Gia Lai đầu tư dây chuyền sấy lạnh, phân loại quang học theo màu hạt và đóng gói cà phê hòa tan đặc sản.\n\nNhiều lô hàng Robusta chất lượng cao (Fine Robusta) của Việt Nam hiện đạt mức giá cao hơn 35–45% so với hàng thương mại thông thường và được các chuỗi rang xay tại Đức, Nhật Bản ký hợp đồng bao tiêu dài hạn.\n\nHiệp hội Cà phê – Ca cao nhận định chuyển dịch sang chế biến sâu là chìa khóa giúp ngành nông sản duy trì biên lợi nhuận bền vững ngay cả khi nguồn cung toàn cầu biến động."
   },
   {
     "id": 4,
-    "title": "Tin văn hóa 00004",
-    "summary": "Bản tin góc nhìn về nghệ thuật và di sản.",
+    "title": "Không gian đi bộ phố cổ Hà Nội ra mắt chuỗi trưng bày di sản kiến trúc trăm năm",
+    "summary": "Hàng trăm bản vẽ kỹ thuật, ảnh tư liệu và mô hình phục dựng nhà ống cổ được giới thiệu ngoài trời thu hút đông đảo người dân và du khách cuối tuần.",
     "category": "Culture",
-    "published_at": "2026-01-01T00:03:00Z",
+    "published_at": "2026-01-01T07:21:00Z",
     "image_path": "/v1/images/4",
-    "body": "Bản tin mẫu số 00004 thuộc nhóm văn hóa. Ấn bản góc nhìn giới thiệu chủ đề nghệ thuật và di sản.\n\nNội dung tổng hợp dùng để kiểm thử hiển thị, tìm kiếm và đọc ngoại tuyến. Đoạn tiếp theo giúp phân biệt phần nội dung chi tiết với bản tóm tắt."
+    "body": "HÀ NỘI — Từ tối thứ Sáu, khu vực quanh hồ Hoàn Kiếm và các tuyến phố Hàng Đào, Hàng Buồm trở nên sôi động hơn với triển lãm chuyên đề kể chuyện kiến trúc đô thị Hà Nội qua nhiều giai đoạn lịch sử.\n\nĐiểm thu hút của chương trình là cách kết hợp tư liệu lịch sử với không gian tương tác trực quan, cho phép khách tham quan quét mã tại từng công trình để nghe thuyết minh song ngữ và xem ảnh đối chiếu xưa – nay.\n\nNhiều nghệ nhân phố nghề cũng trực tiếp trình diễn chạm bạc, làm giấy dó và vẽ tranh dân gian Hàng Trống, giúp thế hệ trẻ cảm nhận gần gũi hơn vẻ đẹp tinh tế của nghề thủ công truyền thống.\n\nBan tổ chức cho biết chuỗi hoạt động sẽ duy trì định kỳ vào mỗi cuối tuần nhằm làm phong phú đời sống văn hóa cộng đồng và sản phẩm du lịch đêm của Thủ đô."
   },
   {
     "id": 5,
-    "title": "Tin thể thao 00005",
-    "summary": "Bản tin góc nhìn về luyện tập và thi đấu.",
+    "title": "Đội tuyển bóng đá tăng cường nhịp độ kiểm soát bóng trong đợt tập huấn mới",
+    "summary": "Ban huấn luyện chú trọng bài tập chuyển đổi trạng thái tốc độ cao và phối hợp nhóm nhỏ nhằm cải thiện khả năng dứt điểm trước loạt trận quốc tế.",
     "category": "Sports",
-    "published_at": "2026-01-01T00:04:00Z",
+    "published_at": "2026-01-01T07:28:00Z",
     "image_path": "/v1/images/5",
-    "body": "Bản tin mẫu số 00005 thuộc nhóm thể thao. Ấn bản góc nhìn giới thiệu chủ đề luyện tập và thi đấu.\n\nNội dung tổng hợp dùng để kiểm thử hiển thị, tìm kiếm và đọc ngoại tuyến. Đoạn tiếp theo giúp phân biệt phần nội dung chi tiết với bản tóm tắt."
+    "body": "HÀ NỘI — Không khí tập luyện tại Trung tâm đào tạo bóng đá trẻ diễn ra khẩn trương khi toàn đội bước vào tuần rèn chiến thuật chuyên sâu với cường độ cao.\n\nTrong buổi tập kéo dài gần hai giờ, huấn luyện viên trưởng yêu cầu các tuyến giữ cự ly đội hình chặt chẽ, tăng số đường chuyền một chạm ở khu vực giữa sân và chủ động áp sát ngay khi mất bóng.\n\nNhóm cầu thủ trẻ mới được triệu tập thể hiện sự hòa nhập tốt nhờ nền tảng thể lực dồi dào, tạo ra cuộc cạnh tranh tích cực cho các vị trí đá chính ở hai hành lang cánh.\n\nĐội ngũ y tế và phân tích dữ liệu cũng sử dụng thiết bị định vị GPS gắn áo tập để theo dõi quãng đường di chuyển, nhịp tim và tải vận động của từng cầu thủ nhằm hạn chế tối đa nguy cơ chấn thương cơ."
   },
   {
     "id": 6,
-    "title": "Tin công nghệ 00006",
-    "summary": "Bản tin góc nhìn về thiết bị và dịch vụ số.",
+    "title": "Đột phá công nghệ bán dẫn 2nm mở ra thế hệ chip di động tiết kiệm pin",
+    "summary": "Tiến trình sản xuất bóng bán dẫn cổng bao quanh mới hứa hẹn giảm tới 30% điện năng tiêu thụ ở cùng mức xung nhịp xử lý trên smartphone.",
     "category": "Technology",
-    "published_at": "2026-01-01T00:05:00Z",
+    "published_at": "2026-01-01T07:35:00Z",
     "image_path": "/v1/images/6",
-    "body": "Bản tin mẫu số 00006 thuộc nhóm công nghệ. Ấn bản góc nhìn giới thiệu chủ đề thiết bị và dịch vụ số.\n\nNội dung tổng hợp dùng để kiểm thử hiển thị, tìm kiếm và đọc ngoại tuyến. Đoạn tiếp theo giúp phân biệt phần nội dung chi tiết với bản tóm tắt."
+    "body": "TP HCM — Các nhà sản xuất bán dẫn hàng đầu thế giới vừa công bố lộ trình đưa dây chuyền 2nm vào sản xuất thương mại cuối năm nay, đánh dấu bước chuyển lớn từ kiến trúc FinFET truyền thống sang Gate-All-Around (GAA).\n\nNhờ khả năng kiểm soát dòng rò tốt hơn ở kích thước siêu nhỏ, chip di động thế hệ mới có thể duy trì hiệu năng ổn định lâu hơn khi quay video độ phân giải cao hoặc xử lý tác vụ AI ngay trên thiết bị mà không bị quá nhiệt.\n\nTại Việt Nam, một số trung tâm thiết kế vi mạch tại Khu công nghệ cao TP HCM và Hòa Lạc đang mở rộng chương trình đào tạo kỹ sư kiểm thử đóng gói, đón đầu làn sóng dịch chuyển chuỗi cung ứng khu vực.\n\nTuy nhiên, giới phân tích lưu ý giá thành wafer thế hệ mới tăng mạnh có thể khiến smartphone cao cấp năm sau khó giảm giá, buộc các hãng tối ưu sâu phần mềm để khai thác tối đa phần cứng sẵn có."
   },
   {
     "id": 7,
-    "title": "Tin khoa học 00007",
-    "summary": "Bản tin tổng quan về nghiên cứu và môi trường.",
+    "title": "Phát hiện giống lúa chịu mặn sinh trưởng tốt ở độ mặn 6 phần nghìn tại ĐBSCL",
+    "summary": "Nhóm nghiên cứu nông nghiệp lai tạo thành công dòng lúa ngắn ngày cho năng suất ổn định trên 6,2 tấn/ha tại các vùng ven biển thường xuyên xâm nhập mặn.",
     "category": "Science",
-    "published_at": "2026-01-01T00:06:00Z",
+    "published_at": "2026-01-01T07:42:00Z",
     "image_path": "/v1/images/7",
-    "body": "Bản tin mẫu số 00007 thuộc nhóm khoa học. Ấn bản tổng quan giới thiệu chủ đề nghiên cứu và môi trường.\n\nNội dung tổng hợp dùng để kiểm thử hiển thị, tìm kiếm và đọc ngoại tuyến. Đoạn tiếp theo giúp phân biệt phần nội dung chi tiết với bản tóm tắt."
+    "body": "CẦN THƠ — Sau 5 năm chọn lọc ngoài đồng ruộng kết hợp phân tích chỉ thị phân tử, Viện Nghiên cứu Lúa vùng Đồng bằng sông Cửu Long vừa công bố hai dòng lúa triển vọng có khả năng chống chịu mặn vượt trội.\n\nTrong vụ Đông Xuân vừa qua tại Bến Tre và Sóc Trăng, nơi độ mặn nước kênh rạch nhiều thời điểm vượt ngưỡng 5 phần nghìn, ruộng thử nghiệm vẫn giữ tỷ lệ hạt chắc cao và ít sâu bệnh hơn 25% so với giống đối chứng.\n\nHạt gạo thu hoạch có dạng thon dài, cơm mềm và thơm nhẹ, đáp ứng đồng thời tiêu chuẩn tiêu thụ nội địa lẫn xuất khẩu sang thị trường châu Âu và Nhật Bản.\n\nNhóm tác giả đang hoàn tất thủ tục khảo nghiệm diện rộng trước khi chuyển giao giống gốc cho các hợp tác xã sản xuất lúa – tôm vùng ven biển."
   },
   {
     "id": 8,
-    "title": "Tin kinh doanh 00008",
-    "summary": "Bản tin tổng quan về thị trường và sản xuất.",
+    "title": "Cảng nước sâu Cái Mép đón tàu mẹ trọng tải lớn, rút ngắn thời gian hàng đi Mỹ",
+    "summary": "Tuyến dịch vụ hàng hải trực tiếp mới giúp doanh nghiệp dệt may và điện tử tiết kiệm 4 ngày vận chuyển cùng chi phí trung chuyển qua cảng nước ngoài.",
     "category": "Business",
-    "published_at": "2026-01-01T00:07:00Z",
+    "published_at": "2026-01-01T07:49:00Z",
     "image_path": "/v1/images/8",
-    "body": "Bản tin mẫu số 00008 thuộc nhóm kinh doanh. Ấn bản tổng quan giới thiệu chủ đề thị trường và sản xuất.\n\nNội dung tổng hợp dùng để kiểm thử hiển thị, tìm kiếm và đọc ngoại tuyến. Đoạn tiếp theo giúp phân biệt phần nội dung chi tiết với bản tóm tắt."
+    "body": "BÀ RỊA - VŨNG TÀU — Cụm cảng nước sâu Cái Mép – Thị Vải vừa tiếp nhận thành công chuyến tàu container sức chở trên 18.000 TEU chạy thẳng sang bờ Tây nước Mỹ, đánh dấu bước tăng trưởng mạnh về sản lượng thông qua.\n\nHệ thống cầu bến tự động hóa cùng thủ tục khai báo hải quan điện tử 100% giúp thời gian giải phóng tàu rút xuống trung bình 22 giờ, nâng cao năng lực cạnh tranh của logistics Việt Nam trong khu vực.\n\nCác hiệp hội xuất nhập khẩu cho biết việc kết nối thêm cao tốc Biên Hòa – Vũng Tàu và tuyến đường sắt liên vùng trong thời gian tới sẽ tiếp tục hạ tỷ lệ chi phí logistics trên GDP xuống dưới 15%.\n\nNhiều hãng tàu quốc tế đang xem xét tăng tần suất ghé cảng lên hai chuyến mỗi tuần trong mùa cao điểm đơn hàng nửa cuối năm."
   },
   {
     "id": 9,
-    "title": "Tin văn hóa 00009",
-    "summary": "Bản tin điểm tin về nghệ thuật và di sản.",
+    "title": "Phố cổ Hội An ứng dụng chiếu sáng nghệ thuật tôn vinh mái ngói âm dương về đêm",
+    "summary": "Hệ thống đèn ánh sáng ấm tiết kiệm điện được lắp đặt tinh tế tại các hội quán và Chùa Cầu, giữ trọn vẻ trầm mặc đặc trưng của đô thị di sản.",
     "category": "Culture",
-    "published_at": "2026-01-01T00:08:00Z",
+    "published_at": "2026-01-01T07:56:00Z",
     "image_path": "/v1/images/9",
-    "body": "Bản tin mẫu số 00009 thuộc nhóm văn hóa. Ấn bản điểm tin giới thiệu chủ đề nghệ thuật và di sản.\n\nNội dung tổng hợp dùng để kiểm thử hiển thị, tìm kiếm và đọc ngoại tuyến. Đoạn tiếp theo giúp phân biệt phần nội dung chi tiết với bản tóm tắt."
+    "body": "QUẢNG NAM — Sau khi hoàn tất đợt trùng tu lớn, không gian di sản Hội An mang diện mạo hài hòa hơn vào buổi tối nhờ phương án chiếu sáng kiến trúc được tư vấn bởi các chuyên gia bảo tồn.\n\nÁnh sáng vàng dịu được tính toán góc chiếu cẩn thận nhằm làm nổi bật những đường chạm khắc gỗ tinh xảo và mảng tường vàng rêu phong mà không gây chói mắt hay lấn át ánh đèn lồng truyền thống.\n\nBên cạnh tham quan kiến trúc, du khách còn được thưởng thức các buổi biểu diễn hát bài chòi, hòa tấu nhạc cụ dân tộc dọc bờ sông Hoài và tham gia lớp học làm đèn lồng thủ công cùng nghệ nhân bản địa.\n\nChính quyền địa phương cho biết sẽ tiếp tục kiểm soát mật độ âm thanh và bảng hiệu để bảo vệ không gian văn hóa nguyên bản của khu phố cổ."
   },
   {
     "id": 10,
-    "title": "Tin thể thao 00010",
-    "summary": "Bản tin tổng quan về luyện tập và thi đấu.",
+    "title": "Giải marathon đêm thu hút 12.000 vận động viên chinh phục cung đường di sản",
+    "summary": "Thời tiết mát mẻ cùng cung đường phẳng qua các công trình biểu tượng giúp hàng trăm chân chạy phong trào phá kỷ lục cá nhân ở cự ly 21 km và 42 km.",
     "category": "Sports",
-    "published_at": "2026-01-01T00:09:00Z",
+    "published_at": "2026-01-01T08:03:00Z",
     "image_path": "/v1/images/10",
-    "body": "Bản tin mẫu số 00010 thuộc nhóm thể thao. Ấn bản tổng quan giới thiệu chủ đề luyện tập và thi đấu.\n\nNội dung tổng hợp dùng để kiểm thử hiển thị, tìm kiếm và đọc ngoại tuyến. Đoạn tiếp theo giúp phân biệt phần nội dung chi tiết với bản tóm tắt."
+    "body": "HÀ NỘI — Từ 0 giờ sáng, hàng nghìn vận động viên trong nước và quốc tế đã xuất phát trong bầu không khí cuồng nhiệt trên cung đường chạy đêm đi qua nhiều tuyến phố cổ và hồ Tây.\n\nCông tác tổ chức được đánh giá cao nhờ bố trí dày đặc trạm tiếp nước điện giải, trái cây tươi và đội ngũ y tế lưu động sẵn sàng hỗ trợ dọc suốt 42,195 km thi đấu.\n\nỞ cự ly full marathon nam, cuộc bám đuổi kịch tính chỉ ngã ngũ ở hai kilômét cuối khi vận động viên dẫn đầu tăng tốc mạnh mẽ để cán đích với thành tích dưới 2 giờ 32 phút.\n\nPhong trào chạy bộ đường dài tại Việt Nam những năm gần đây phát triển bền vững, không chỉ thúc đẩy lối sống lành mạnh mà còn đóng góp tích cực vào doanh thu du lịch thể thao địa phương."
   },
   {
     "id": 11,
-    "title": "Tin công nghệ 00011",
-    "summary": "Bản tin tổng quan về thiết bị và dịch vụ số.",
+    "title": "Triển lãm công nghệ di động giới thiệu giải pháp tối ưu mạng 5G cho ứng dụng tin tức",
+    "summary": "Các kỹ sư trình diễn cơ chế điều phối băng thông thích ứng giúp giảm gần một nửa lượng dữ liệu ảnh tải thừa khi người dùng di chuyển trên tàu xe.",
     "category": "Technology",
-    "published_at": "2026-01-01T00:10:00Z",
+    "published_at": "2026-01-01T08:10:00Z",
     "image_path": "/v1/images/11",
-    "body": "Bản tin mẫu số 00011 thuộc nhóm công nghệ. Ấn bản tổng quan giới thiệu chủ đề thiết bị và dịch vụ số.\n\nNội dung tổng hợp dùng để kiểm thử hiển thị, tìm kiếm và đọc ngoại tuyến. Đoạn tiếp theo giúp phân biệt phần nội dung chi tiết với bản tóm tắt."
+    "body": "ĐÀ NẴNG — Tại diễn đàn kết nối di động khu vực tổ chức sáng nay, nhiều nhóm phát triển ứng dụng nội dung số tập trung vào bài toán giữ trải nghiệm mượt mà trên mạng di động có độ trễ biến động.\n\nThay vì mặc định tải ảnh độ phân giải cao nhất cho mọi thiết bị, ứng dụng thế hệ mới tự động đo độ trễ phản hồi API, kiểm tra trạng thái mạng giới hạn lưu lượng (metered) và hạ kích thước ảnh WebP từ 1080px xuống 720px hoặc 360px theo ngữ cảnh.\n\nĐại diện một nhóm nghiên cứu cho biết việc kết hợp phân trang con trỏ (cursor pagination) với bộ nhớ đệm HTTP ETag giúp cắt giảm đáng kể số lần truyền lại dữ liệu giống nhau, đồng thời hạn chế hiện tượng giật khung hình khi cuộn nhanh.\n\nCác nhà mạng cũng khuyến nghị lập trình viên tôn trọng chế độ tiết kiệm pin hệ thống và giãn chu kỳ đồng bộ nền để kéo dài thời lượng pin cho người dùng cuối."
   },
   {
     "id": 12,
-    "title": "Tin khoa học 00012",
-    "summary": "Bản tin tổng quan về nghiên cứu và môi trường.",
+    "title": "Đài thiên văn ghi nhận hiện tượng sao chổi sáng nhất thập kỷ tiến gần Trái Đất",
+    "summary": "Người yêu thiên văn tại Việt Nam có thể quan sát rõ đuôi sao chổi bằng ống nhòm phổ thông vào khoảng 30 phút sau hoàng hôn ở hướng Tây.",
     "category": "Science",
-    "published_at": "2026-01-01T00:11:00Z",
+    "published_at": "2026-01-01T08:17:00Z",
     "image_path": "/v1/images/12",
-    "body": "Bản tin mẫu số 00012 thuộc nhóm khoa học. Ấn bản tổng quan giới thiệu chủ đề nghiên cứu và môi trường.\n\nNội dung tổng hợp dùng để kiểm thử hiển thị, tìm kiếm và đọc ngoại tuyến. Đoạn tiếp theo giúp phân biệt phần nội dung chi tiết với bản tóm tắt."
+    "body": "NHA TRANG — Các nhà thiên văn học xác nhận sao chổi chu kỳ dài đang đi qua điểm cận nhật với độ sáng tăng mạnh hơn dự đoán ban đầu, tạo nên vệt đuôi bụi kéo dài ấn tượng trên bầu trời đêm.\n\nTại khu vực ngoại ô ít ô nhiễm ánh sáng ở Khánh Hòa, Lâm Đồng và Ninh Thuận, nhiều câu lạc bộ thiên văn đã chụp được hình ảnh rõ nét phần nhân phát sáng xanh lục đặc trưng do khí carbon bốc hơi dưới bức xạ Mặt Trời.\n\nCác chuyên gia khuyến nghị thời điểm quan sát thuận lợi nhất kéo dài trong 10 ngày tới khi bầu trời quang mây và trăng chưa lên cao. Người xem không cần kính thiên văn chuyên dụng mà chỉ cần chân máy ảnh hoặc ống nhòm 10x50.\n\nĐây là cơ hội hiếm có để các nhóm nghiên cứu quang phổ phân tích thành phần băng nguyên thủy hình thành từ thuở sơ khai của Hệ Mặt Trời."
   },
   {
     "id": 13,
-    "title": "Tin kinh doanh 00013",
-    "summary": "Bản tin góc nhìn về thị trường và sản xuất.",
+    "title": "Thị trường bán lẻ hiện đại tăng tốc mở siêu thị mini tại đô thị vệ tinh",
+    "summary": "Nhu cầu mua sắm thực phẩm tươi sống có nguồn gốc rõ ràng tăng mạnh ở khu dân cư mới thúc đẩy các chuỗi nội địa mở rộng mạng lưới điểm bán.",
     "category": "Business",
-    "published_at": "2026-01-01T00:12:00Z",
+    "published_at": "2026-01-01T08:24:00Z",
     "image_path": "/v1/images/13",
-    "body": "Bản tin mẫu số 00013 thuộc nhóm kinh doanh. Ấn bản góc nhìn giới thiệu chủ đề thị trường và sản xuất.\n\nNội dung tổng hợp dùng để kiểm thử hiển thị, tìm kiếm và đọc ngoại tuyến. Đoạn tiếp theo giúp phân biệt phần nội dung chi tiết với bản tóm tắt."
+    "body": "TP HCM — Thay vì tập trung xây dựng đại siêu thị diện tích hàng chục nghìn mét vuông ở lõi trung tâm, nhiều doanh nghiệp bán lẻ đang đổ vốn vào mô hình cửa hàng thực phẩm tiện lợi quy mô 200–400 m2 tại các khu đô thị vệ tinh.\n\nLợi thế của mô hình này là chi phí mặt bằng hợp lý, gần nơi ở của các gia đình trẻ và dễ kết hợp giao hàng nhanh trong vòng 30 phút qua ứng dụng di động.\n\nĐể tối ưu hàng tồn kho và giảm tỷ lệ hao hụt rau củ tươi, các chuỗi lớn áp dụng hệ thống dự báo sức mua theo thời tiết và ngày trong tuần, đồng thời ký kết bao tiêu trực tiếp với vùng trồng đạt chuẩn VietGAP.\n\nBáo cáo thị trường tiêu dùng dự báo doanh thu kênh bán lẻ hiện đại năm nay sẽ tăng trưởng khoảng 11–13%, dẫn dắt bởi nhóm hàng tiêu dùng nhanh và thực phẩm hữu cơ."
   },
   {
     "id": 14,
-    "title": "Tin văn hóa 00014",
-    "summary": "Bản tin góc nhìn về nghệ thuật và di sản.",
+    "title": "Triển lãm mỹ thuật đương đại quy tụ 60 họa sĩ trẻ khai thác chất liệu sơn mài truyền thống",
+    "summary": "Sự kết hợp giữa kỹ thuật mài son, thếp vàng cổ điển với bố cục tạo hình hiện đại mang đến làn gió mới cho thị trường nghệ thuật trong nước.",
     "category": "Culture",
-    "published_at": "2026-01-01T00:13:00Z",
+    "published_at": "2026-01-01T08:31:00Z",
     "image_path": "/v1/images/14",
-    "body": "Bản tin mẫu số 00014 thuộc nhóm văn hóa. Ấn bản góc nhìn giới thiệu chủ đề nghệ thuật và di sản.\n\nNội dung tổng hợp dùng để kiểm thử hiển thị, tìm kiếm và đọc ngoại tuyến. Đoạn tiếp theo giúp phân biệt phần nội dung chi tiết với bản tóm tắt."
+    "body": "TP HCM — Bảo tàng Mỹ thuật thành phố đang đón lượng khách tham quan tăng gấp ba ngày thường nhờ triển lãm nhóm quy mô lớn tôn vinh sức sống mới của tranh sơn mài Việt Nam.\n\nHơn 90 tác phẩm trưng bày thể hiện đa dạng đề tài từ nhịp sống đô thị phương Nam, ký ức gia đình đến vẻ đẹp thiên nhiên rừng biển, cho thấy thế hệ họa sĩ 9x không ngần ngại thử nghiệm bảng màu táo bạo trên nền vóc truyền thống.\n\nNgoài khu trưng bày chính, chuỗi tọa đàm cuối tuần giúp công chúng tìm hiểu quy trình công phu kéo dài hàng tháng để hoàn thiện một bức sơn mài từ khâu bó hom vóc đến mài bóng.\n\nCác nhà giám tuyển nhận định sự quan tâm ngày càng lớn từ giới sưu tập trẻ trong nước là tín hiệu đáng mừng cho hệ sinh thái nghệ thuật sáng tạo Việt Nam."
   },
   {
     "id": 15,
-    "title": "Tin thể thao 00015",
-    "summary": "Bản tin tổng quan về luyện tập và thi đấu.",
+    "title": "Tay vợt cầu lông trẻ Việt Nam gây ấn tượng mạnh tại giải quốc tế mở rộng",
+    "summary": "Lối đánh bền bỉ kết hợp những pha bỏ nhỏ tinh tế trên lưới giúp đại diện chủ nhà lội ngược dòng kịch tính trước hạt giống số ba để tiến vào bán kết.",
     "category": "Sports",
-    "published_at": "2026-01-01T00:14:00Z",
+    "published_at": "2026-01-01T08:38:00Z",
     "image_path": "/v1/images/15",
-    "body": "Bản tin mẫu số 00015 thuộc nhóm thể thao. Ấn bản tổng quan giới thiệu chủ đề luyện tập và thi đấu.\n\nNội dung tổng hợp dùng để kiểm thử hiển thị, tìm kiếm và đọc ngoại tuyến. Đoạn tiếp theo giúp phân biệt phần nội dung chi tiết với bản tóm tắt."
+    "body": "TP HCM — Nhà thi đấu Nguyễn Du tối qua bùng nổ tiếng cổ vũ khi tay vợt trẻ 20 tuổi giành chiến thắng thuyết phục sau ba set đấu căng thẳng kéo dài hơn 70 phút.\n\nDù để thua set đầu vì nhập cuộc hơi vội vàng, đại diện Việt Nam nhanh chóng điều chỉnh chiến thuật trong hai set sau, kiên trì điều cầu sâu hai góc cuối sân để bào mòn thể lực đối thủ trước khi tung cú đập dọc biên quyết định.\n\nChiến thắng này mang về điểm số quan trọng trên bảng xếp hạng liên đoàn cầu lông thế giới, mở rộng cơ hội góp mặt ở nhóm giải đấu Super 300 trong nửa cuối năm.\n\nBan huấn luyện nhận định sự tự tin tâm lý ở những điểm số bản lề là bước tiến lớn nhất của lứa vận động viên trẻ sau chuỗi giải cọ xát quốc tế liên tục."
   },
   {
     "id": 16,
-    "title": "Tin công nghệ 00016",
-    "summary": "Bản tin góc nhìn về thiết bị và dịch vụ số.",
+    "title": "Hạ tầng trung tâm dữ liệu xanh thúc đẩy làn sóng công nghệ điện toán đám mây",
+    "summary": "Ba trung tâm dữ liệu đạt chuẩn Tier III sử dụng hệ thống làm mát chất lỏng và điện mặt trời áp mái chuẩn bị đi vào hoạt động trong quý tới.",
     "category": "Technology",
-    "published_at": "2026-01-01T00:15:00Z",
+    "published_at": "2026-01-01T08:45:00Z",
     "image_path": "/v1/images/16",
-    "body": "Bản tin mẫu số 00016 thuộc nhóm công nghệ. Ấn bản góc nhìn giới thiệu chủ đề thiết bị và dịch vụ số.\n\nNội dung tổng hợp dùng để kiểm thử hiển thị, tìm kiếm và đọc ngoại tuyến. Đoạn tiếp theo giúp phân biệt phần nội dung chi tiết với bản tóm tắt."
+    "body": "TP HCM — Nhu cầu lưu trữ nội dung đa phương tiện và huấn luyện mô hình học máy tăng nhanh đang kéo theo làn sóng đầu tư mạnh vào hạ tầng trung tâm dữ liệu quy mô lớn tại Việt Nam.\n\nĐiểm mới của các dự án khởi công năm nay là chỉ số hiệu quả sử dụng năng lượng (PUE) được thiết kế dưới mức 1,35 nhờ công nghệ làm mát vòng kín và điều khiển tải máy chủ theo thời gian thực. Hệ thống pin lưu trữ quy mô lớn cũng được bố trí để san tải trong khung giờ cao điểm.\n\nTheo Bộ Thông tin và Truyền thông, tỷ lệ doanh nghiệp trong nước sử dụng nền tảng đám mây nội địa đã tăng thêm 18% trong năm qua nhờ độ trễ kết nối thấp và khả năng hỗ trợ kỹ thuật 24/7.\n\nCác đơn vị vận hành cho biết xu hướng tối ưu tài nguyên từ cả phía máy chủ lẫn ứng dụng di động sẽ đóng vai trò then chốt giúp giảm phát thải carbon của ngành số."
   },
   {
     "id": 17,
-    "title": "Tin khoa học 00017",
-    "summary": "Bản tin điểm tin về nghiên cứu và môi trường.",
+    "title": "Phòng thí nghiệm y sinh chế tạo cảm biến sinh học phát hiện sớm sốt xuất huyết",
+    "summary": "Que thử vi lưu mới cho kết quả định lượng kháng nguyên chỉ sau 8 phút từ một giọt máu đầu ngón tay với độ nhạy đạt 95%.",
     "category": "Science",
-    "published_at": "2026-01-01T00:16:00Z",
+    "published_at": "2026-01-01T08:52:00Z",
     "image_path": "/v1/images/17",
-    "body": "Bản tin mẫu số 00017 thuộc nhóm khoa học. Ấn bản điểm tin giới thiệu chủ đề nghiên cứu và môi trường.\n\nNội dung tổng hợp dùng để kiểm thử hiển thị, tìm kiếm và đọc ngoại tuyến. Đoạn tiếp theo giúp phân biệt phần nội dung chi tiết với bản tóm tắt."
+    "body": "TP HCM — Một nhóm nhà khoa học y sinh vừa công bố kết quả thử nghiệm lâm sàng giai đoạn hai của thiết bị xét nghiệm nhanh sốt xuất huyết sử dụng hạt nano vàng gắn kháng thể đặc hiệu.\n\nSo với phương pháp PCR đòi hỏi phòng xét nghiệm tiêu chuẩn và thời gian chờ nhiều giờ, bộ kit mới có chi phí sản xuất thấp, bảo quản được ở nhiệt độ phòng và đặc biệt phù hợp với trạm y tế tuyến xã.\n\nKết quả đối chiếu trên 600 mẫu bệnh phẩm cho thấy cảm biến phát hiện chính xác ngay từ ngày đầu khởi sốt, giúp bác sĩ phân loại sớm nhóm bệnh nhân có nguy cơ chuyển nặng để theo dõi sát.\n\nNhóm nghiên cứu đang phối hợp với đơn vị sản xuất thiết bị y tế trong nước nhằm tối ưu dây chuyền đóng gói và xin cấp phép lưu hành rộng rãi trước mùa mưa năm nay."
   },
   {
     "id": 18,
-    "title": "Tin kinh doanh 00018",
-    "summary": "Bản tin góc nhìn về thị trường và sản xuất.",
+    "title": "Dòng vốn đầu tư trực tiếp nước ngoài đổ mạnh vào sản xuất linh kiện điện tử",
+    "summary": "Tổng vốn đăng ký mới và điều chỉnh tăng gần 18% trong quý I, tập trung vào các nhà máy lắp ráp bo mạch, cảm biến và thiết bị mạng tại miền Bắc.",
     "category": "Business",
-    "published_at": "2026-01-01T00:17:00Z",
+    "published_at": "2026-01-01T08:59:00Z",
     "image_path": "/v1/images/18",
-    "body": "Bản tin mẫu số 00018 thuộc nhóm kinh doanh. Ấn bản góc nhìn giới thiệu chủ đề thị trường và sản xuất.\n\nNội dung tổng hợp dùng để kiểm thử hiển thị, tìm kiếm và đọc ngoại tuyến. Đoạn tiếp theo giúp phân biệt phần nội dung chi tiết với bản tóm tắt."
+    "body": "BẮC NINH — Nhiều tập đoàn sản xuất thiết bị điện tử toàn cầu tiếp tục mở rộng giai đoạn hai tại các khu công nghiệp trọng điểm ở Bắc Ninh, Hải Phòng và Thái Nguyên, kéo theo hệ sinh thái doanh nghiệp phụ trợ nội địa phát triển.\n\nĐiểm sáng đáng chú ý là tỷ lệ nội địa hóa linh kiện cơ khí chính xác, khuôn mẫu và bao bì kỹ thuật do doanh nghiệp Việt cung cấp đã tăng từ 18% lên gần 27% trong hai năm qua.\n\nCác tỉnh công nghiệp lớn đang đẩy nhanh tiến độ cung cấp quỹ đất sạch có sẵn hạ tầng điện ổn định, xử lý nước thải tập trung và nhà ở xã hội cho chuyên gia, công nhân nhằm giữ chân nhà đầu tư dài hạn.\n\nChuyên gia kinh tế khuyến nghị doanh nghiệp trong nước tận dụng giai đoạn này để nâng chuẩn quản trị chất lượng ISO và chuyển đổi xanh nhằm tham gia sâu hơn vào chuỗi cung ứng toàn cầu."
   },
   {
     "id": 19,
-    "title": "Tin văn hóa 00019",
-    "summary": "Bản tin điểm tin về nghệ thuật và di sản.",
+    "title": "Làng gốm Bát Tràng mở không gian trải nghiệm thiết kế sản phẩm thủ công cho giới trẻ",
+    "summary": "Các xưởng gốm kết hợp họa tiết cổ điển với kiểu dáng tối giản phục vụ quán cà phê và không gian sống hiện đại, thu hút hàng nghìn lượt khách mỗi dịp lễ.",
     "category": "Culture",
-    "published_at": "2026-01-01T00:18:00Z",
+    "published_at": "2026-01-01T09:06:00Z",
     "image_path": "/v1/images/19",
-    "body": "Bản tin mẫu số 00019 thuộc nhóm văn hóa. Ấn bản điểm tin giới thiệu chủ đề nghệ thuật và di sản.\n\nNội dung tổng hợp dùng để kiểm thử hiển thị, tìm kiếm và đọc ngoại tuyến. Đoạn tiếp theo giúp phân biệt phần nội dung chi tiết với bản tóm tắt."
+    "body": "HÀ NỘI — Dọc con đường ven sông Hồng dẫn vào làng cổ Bát Tràng, nhiều xưởng gốm thế hệ mới mở cửa đón du khách tự tay vuốt đất trên bàn xoay và trang trí men lam dưới sự hướng dẫn của nghệ nhân.\n\nThay vì chỉ sản xuất đồ thờ cúng và bộ ấm chén truyền thống, nhiều cơ sở trẻ hợp tác với kiến trúc sư nội thất tạo ra các dòng bình trang trí, đèn gốm và bộ đồ ăn mang phong cách tối giản phù hợp căn hộ hiện đại.\n\nNhờ đổi mới mẫu mã kết hợp bán hàng trực tuyến chuyên nghiệp, sản phẩm gốm thủ công của làng nghề đã có mặt tại nhiều cửa hàng thiết kế ở Nhật Bản, Pháp và Australia.\n\nBảo tàng Gốm với kiến trúc lấy cảm hứng từ bàn xoay cũng trở thành điểm hẹn văn hóa nổi bật kết nối lịch sử hơn 500 năm của làng nghề với khách tham quan."
   },
   {
     "id": 20,
-    "title": "Tin thể thao 00020",
-    "summary": "Bản tin chuyên đề về luyện tập và thi đấu.",
+    "title": "Kình ngư đội tuyển bơi vượt chuẩn tham dự giải vô địch châu Á ở cự ly 400m tự do",
+    "summary": "Thông số mới cải thiện gần 1,2 giây so với thành tích năm ngoái nhờ điều chỉnh kỹ thuật xoay người đạp tường và phân phối sức hợp lý nửa sau đường bơi.",
     "category": "Sports",
-    "published_at": "2026-01-01T00:19:00Z",
+    "published_at": "2026-01-01T09:13:00Z",
     "image_path": "/v1/images/20",
-    "body": "Bản tin mẫu số 00020 thuộc nhóm thể thao. Ấn bản chuyên đề giới thiệu chủ đề luyện tập và thi đấu.\n\nNội dung tổng hợp dùng để kiểm thử hiển thị, tìm kiếm và đọc ngoại tuyến. Đoạn tiếp theo giúp phân biệt phần nội dung chi tiết với bản tóm tắt."
+    "body": "ĐÀ NẴNG — Tại giải bơi vô địch quốc gia bể 50m sáng nay, đường đua chung kết nội dung 400m tự do chứng kiến màn bứt phá ngoạn mục ở 100 mét cuối cùng.\n\nChuyên gia huấn luyện cho biết giai đoạn tập huấn vừa qua tập trung mạnh vào kỹ thuật xuất phát, giai đoạn lướt nước sau quay vòng và tối ưu tần suất quạt tay để giảm lực cản nước.\n\nCác bài kiểm tra nồng độ lactate sau từng tổ bơi giúp ban huấn luyện xây dựng giáo án cá nhân hóa sát với ngưỡng thể lực của từng vận động viên thay vì tập đồng loạt.\n\nVới phong độ ổn định hiện tại, đội tuyển bơi đặt mục tiêu giành thêm suất vào chung kết ở cả nội dung tiếp sức lẫn cá nhân tại đấu trường châu lục sắp tới."
   },
   {
     "id": 21,
-    "title": "Tin công nghệ 00021",
-    "summary": "Bản tin tổng quan về thiết bị và dịch vụ số.",
+    "title": "Công nghệ nén ảnh WebP thế hệ mới giúp ứng dụng đọc báo giảm 65% lưu lượng",
+    "summary": "Thử nghiệm trên 10.000 ảnh biên tập cho thấy việc cung cấp nhiều mức độ phân giải kết hợp chuẩn WebP giữ độ sắc nét tốt ở dung lượng chỉ vài chục kilobyte.",
     "category": "Technology",
-    "published_at": "2026-01-01T00:20:00Z",
+    "published_at": "2026-01-01T09:20:00Z",
     "image_path": "/v1/images/21",
-    "body": "Bản tin mẫu số 00021 thuộc nhóm công nghệ. Ấn bản tổng quan giới thiệu chủ đề thiết bị và dịch vụ số.\n\nNội dung tổng hợp dùng để kiểm thử hiển thị, tìm kiếm và đọc ngoại tuyến. Đoạn tiếp theo giúp phân biệt phần nội dung chi tiết với bản tóm tắt."
+    "body": "HÀ NỘI — Trong bối cảnh người dùng đọc tin chủ yếu qua điện thoại màn hình độ phân giải cao, bài toán cân bằng giữa độ sắc nét hình ảnh và tốc độ mở trang luôn là ưu tiên hàng đầu của các tòa soạn số.\n\nKết quả đo kiểm thực tế chỉ ra rằng việc tải ảnh gốc kích thước lớn rồi thu nhỏ trong bộ nhớ ứng dụng gây lãng phí cả băng thông mạng lẫn RAM đồ họa. Khi máy chủ tạo sẵn ba phiên bản WebP 360px, 720px và 1080px đi kèm mã ETag, thiết bị di động có thể chọn đúng kích thước phù hợp với tình trạng bộ nhớ và tốc độ mạng.\n\nNgoài ra, kỹ thuật giải mã đúng kích thước khung hiển thị (downsampling) còn giảm đáng kể áp lực lên bộ thu gom rác (GC) của Android, giúp cuộn danh sách dài hàng nghìn tin vẫn giữ khung hình ổn định.\n\nNhiều nền tảng xuất bản nội dung đang áp dụng quy trình chuyển đổi ảnh tự động ngay tại bước biên tập để đồng bộ hóa trải nghiệm trên cả mạng Wi-Fi lẫn 4G."
   },
   {
     "id": 22,
-    "title": "Tin khoa học 00022",
-    "summary": "Bản tin góc nhìn về nghiên cứu và môi trường.",
+    "title": "Phục hồi hơn 1.200 ha rừng ngập mặn giúp giảm 45% xói lở bờ biển",
+    "summary": "Mô hình kè mềm bằng cọc tre kết hợp trồng đước và bần chua tạo bãi bồi tự nhiên, đồng thời mở rộng sinh kế nuôi thủy sản bền vững cho cư dân địa phương.",
     "category": "Science",
-    "published_at": "2026-01-01T00:21:00Z",
+    "published_at": "2026-01-01T09:27:00Z",
     "image_path": "/v1/images/22",
-    "body": "Bản tin mẫu số 00022 thuộc nhóm khoa học. Ấn bản góc nhìn giới thiệu chủ đề nghiên cứu và môi trường.\n\nNội dung tổng hợp dùng để kiểm thử hiển thị, tìm kiếm và đọc ngoại tuyến. Đoạn tiếp theo giúp phân biệt phần nội dung chi tiết với bản tóm tắt."
+    "body": "CÀ MAU — Báo cáo giám sát ảnh vệ tinh trong ba năm liên tiếp ghi nhận dải rừng ngập mặn mới trồng dọc bờ biển Tây đã khép tán tốt, làm suy giảm rõ rệt năng lượng sóng đánh trực tiếp vào đê biển.\n\nKhác với tường bê tông cứng dễ bị xói chân khi triều cường dâng cao, hệ thống tường rào giảm sóng cho phép phù sa lắng đọng phía trong, nâng cao trình đáy trung bình thêm 35 cm sau hai mùa gió chướng.\n\nCác nhà sinh thái học cho biết rừng ngập mặn còn có khả năng hấp thụ lượng carbon hữu cơ cao gấp 3 đến 4 lần rừng trên cạn cùng diện tích, mở ra cơ hội tham gia thị trường tín chỉ carbon xanh.\n\nNhiều hộ dân sống ven rừng cũng ghi nhận sản lượng cua biển, sò huyết và mật ong rừng tăng đều nhờ môi trường nước sạch và đa dạng sinh học phục hồi."
   },
   {
     "id": 23,
-    "title": "Tin kinh doanh 00023",
-    "summary": "Bản tin điểm tin về thị trường và sản xuất.",
+    "title": "Thanh toán không tiền mặt vượt mốc 70% giao dịch tại chợ truyền thống và phố ẩm thực",
+    "summary": "Mã QR liên thông ngân hàng cùng thiết bị loa thông báo biến động số dư giúp tiểu thương tiết kiệm thời gian đối soát và hạn chế nhầm lẫn giờ cao điểm.",
     "category": "Business",
-    "published_at": "2026-01-01T00:22:00Z",
+    "published_at": "2026-01-01T09:34:00Z",
     "image_path": "/v1/images/23",
-    "body": "Bản tin mẫu số 00023 thuộc nhóm kinh doanh. Ấn bản điểm tin giới thiệu chủ đề thị trường và sản xuất.\n\nNội dung tổng hợp dùng để kiểm thử hiển thị, tìm kiếm và đọc ngoại tuyến. Đoạn tiếp theo giúp phân biệt phần nội dung chi tiết với bản tóm tắt."
+    "body": "HÀ NỘI — Từ quán cà phê vỉa hè đến sạp rau quả trong chợ dân sinh, hình thức quét mã QR đã trở thành phương thức thanh toán quen thuộc của người dân đô thị ở mọi lứa tuổi.\n\nSố liệu từ tổ chức chuyển mạch tài chính cho thấy giá trị bình quân mỗi giao dịch QR ngày càng nhỏ hơn, phản ánh thói quen chi tiêu không tiền mặt đã đi sâu vào sinh hoạt hằng ngày chứ không chỉ ở trung tâm thương mại.\n\nNhiều ngân hàng đang kết hợp cung cấp gói tài khoản tiểu thương miễn phí chuyển khoản, tự động tổng hợp doanh thu cuối ngày và hỗ trợ vay vốn lưu động dựa trên lịch sử dòng tiền số minh bạch.\n\nGiới tài chính đánh giá sự phổ cập của thanh toán số là nền tảng quan trọng để mở rộng dịch vụ tài chính toàn diện và giảm chi phí lưu thông tiền mặt cho nền kinh tế."
   },
   {
     "id": 24,
-    "title": "Tin văn hóa 00024",
-    "summary": "Bản tin chuyên đề về nghệ thuật và di sản.",
+    "title": "Đêm hòa nhạc giao hưởng ngoài trời thu hút hơn 5.000 khán giả yêu nhạc cổ điển",
+    "summary": "Các tác phẩm kinh điển thế giới được trình diễn xen kẽ cùng bản chuyển soạn dân ca Việt Nam mang lại bầu không khí nghệ thuật gần gũi giữa lòng thành phố.",
     "category": "Culture",
-    "published_at": "2026-01-01T00:23:00Z",
+    "published_at": "2026-01-01T09:41:00Z",
     "image_path": "/v1/images/24",
-    "body": "Bản tin mẫu số 00024 thuộc nhóm văn hóa. Ấn bản chuyên đề giới thiệu chủ đề nghệ thuật và di sản.\n\nNội dung tổng hợp dùng để kiểm thử hiển thị, tìm kiếm và đọc ngoại tuyến. Đoạn tiếp theo giúp phân biệt phần nội dung chi tiết với bản tóm tắt."
+    "body": "TP HCM — Công viên bờ sông tối qua chật kín khán giả ở nhiều lứa tuổi đến thưởng thức chương trình hòa nhạc cộng đồng miễn phí do Dàn nhạc Giao hưởng thành phố phối hợp cùng các nghệ sĩ khách mời biểu diễn.\n\nVới hệ thống âm thanh mở được cân chỉnh chuyên nghiệp, những giai điệu quen thuộc của Vivaldi, Mozart và các khúc biến tấu từ làn điệu Lý cây bông, Trống cơm vang lên sống động dưới bầu trời đêm.\n\nNhiều gia đình đưa theo trẻ nhỏ ngồi trên thảm cỏ lắng nghe nhạc trưởng chia sẻ câu chuyện đằng sau từng nhạc cụ, xóa nhòa khoảng cách vốn có giữa nhạc hàn lâm và công chúng đại chúng.\n\nBan tổ chức dự kiến nhân rộng chuỗi hòa nhạc ngoài trời theo mùa bốn lần mỗi năm để góp phần bồi đắp thẩm mỹ âm nhạc cho cộng đồng."
   },
   {
     "id": 25,
-    "title": "Tin thể thao 00025",
-    "summary": "Bản tin chuyên đề về luyện tập và thi đấu.",
+    "title": "Cuộc đua xe đạp xuyên Việt bước vào chặng leo đèo quyết định áo chấm đỏ",
+    "summary": "Hơn 100 cua-rơ tranh tài gay cấn trên cung đường đèo dốc uốn lượn ven biển miền Trung trước sự cổ vũ nồng nhiệt của người hâm mộ hai bên đường.",
     "category": "Sports",
-    "published_at": "2026-01-01T00:24:00Z",
+    "published_at": "2026-01-01T09:48:00Z",
     "image_path": "/v1/images/25",
-    "body": "Bản tin mẫu số 00025 thuộc nhóm thể thao. Ấn bản chuyên đề giới thiệu chủ đề luyện tập và thi đấu.\n\nNội dung tổng hợp dùng để kiểm thử hiển thị, tìm kiếm và đọc ngoại tuyến. Đoạn tiếp theo giúp phân biệt phần nội dung chi tiết với bản tóm tắt."
+    "body": "KHÁNH HÒA — Chặng đua dài 158 km sáng nay được xem là bước ngoặt quan trọng trên bảng tổng sắp khi đoàn đua phải chinh phục hai ngọn đèo liên tiếp có độ dốc trung bình trên 7%.\n\nNgay khi vào chân đèo thứ hai, nhóm các tay đua leo núi xuất sắc liên tục tung đòn tấn công tách tốp, phá vỡ chiến thuật kéo đoàn bảo vệ áo vàng của đội dẫn đầu.\n\nKhả năng phân phối sức thông minh và sự hỗ trợ ăn ý từ các đồng đội tiếp nước đúng thời điểm giúp tay đua trẻ cán đỉnh đèo đầu tiên, vươn lên dẫn đầu danh hiệu Vua leo núi.\n\nChặng tiếp theo hướng lên cao nguyên hứa hẹn còn nhiều diễn biến khó lường khi khoảng cách giữa tốp ba cá nhân hiện chỉ tính bằng vài giây."
   },
   {
     "id": 26,
-    "title": "Tin công nghệ 00026",
-    "summary": "Bản tin góc nhìn về thiết bị và dịch vụ số.",
+    "title": "Xe điện đô thị tích hợp công nghệ sạc siêu nhanh 15 phút hút khách trẻ",
+    "summary": "Mẫu xe điện cỡ nhỏ mới hỗ trợ pin LFP bền nhiệt, cho phép đi thêm 220 km sau một lần dừng sạc nhanh tại các trạm công cộng nội đô.",
     "category": "Technology",
-    "published_at": "2026-01-01T00:25:00Z",
+    "published_at": "2026-01-01T09:55:00Z",
     "image_path": "/v1/images/26",
-    "body": "Bản tin mẫu số 00026 thuộc nhóm công nghệ. Ấn bản góc nhìn giới thiệu chủ đề thiết bị và dịch vụ số.\n\nNội dung tổng hợp dùng để kiểm thử hiển thị, tìm kiếm và đọc ngoại tuyến. Đoạn tiếp theo giúp phân biệt phần nội dung chi tiết với bản tóm tắt."
+    "body": "HẢI PHÒNG — Phân khúc xe điện đô thị tiếp tục sôi động khi loạt mẫu xe mới tập trung giải quyết nỗi lo chờ sạc của người dùng sống tại chung cư.\n\nBộ pin thế hệ mới sử dụng hệ thống quản lý nhiệt chủ động giúp duy trì nhiệt độ cell ổn định trong điều kiện thời tiết nắng nóng trên 38 độ C, đồng thời tương thích với mạng lưới trụ sạc nhanh 120 kW đang phủ rộng tại các trung tâm thương mại.\n\nỨng dụng quản lý xe đi kèm trên điện thoại cho phép theo dõi phần trăm pin, đặt lịch sạc giờ thấp điểm và nhận cảnh báo bảo dưỡng từ xa mà không tiêu hao nhiều pin nền.\n\nGiới kinh doanh ô tô dự báo doanh số xe điện đô thị năm nay sẽ tăng trưởng hai chữ số nhờ chi phí vận hành chỉ bằng khoảng một phần ba xe xăng cùng phân khúc."
   },
   {
     "id": 27,
-    "title": "Tin khoa học 00027",
-    "summary": "Bản tin góc nhìn về nghiên cứu và môi trường.",
+    "title": "Pin natri-ion giá rẻ tiến gần giai đoạn thương mại hóa cho lưu trữ điện lưới",
+    "summary": "Không phụ thuộc vào lithium hay cobalt đắt đỏ, thế hệ pin mới có tuổi thọ trên 4.000 chu kỳ sạc xả và hoạt động an toàn ở dải nhiệt rộng.",
     "category": "Science",
-    "published_at": "2026-01-01T00:26:00Z",
+    "published_at": "2026-01-01T10:02:00Z",
     "image_path": "/v1/images/27",
-    "body": "Bản tin mẫu số 00027 thuộc nhóm khoa học. Ấn bản góc nhìn giới thiệu chủ đề nghiên cứu và môi trường.\n\nNội dung tổng hợp dùng để kiểm thử hiển thị, tìm kiếm và đọc ngoại tuyến. Đoạn tiếp theo giúp phân biệt phần nội dung chi tiết với bản tóm tắt."
+    "body": "HÀ NỘI — Trong cuộc đua tìm vật liệu thay thế cho hệ thống lưu trữ năng lượng quy mô lớn, pin natri-ion đang thu hút sự chú ý mạnh mẽ nhờ nguồn nguyên liệu muối khoáng dồi dào và chi phí thấp hơn 30% so với pin lithium truyền thống.\n\nDù mật độ năng lượng theo khối lượng thấp hơn đôi chút, pin natri-ion lại tỏ ra lý tưởng cho các trạm tích trữ điện mặt trời cố định và xe điện hai bánh tầm ngắn nhờ khả năng chịu lạnh tốt và nguy cơ cháy nổ rất thấp.\n\nTại phòng thí nghiệm vật liệu năng lượng Đại học Quốc gia, các nhà nghiên cứu đang thử nghiệm điện cực carbon cứng sản xuất từ vỏ trấu và gáo dừa nhằm tận dụng phụ phẩm nông nghiệp sẵn có tại Việt Nam.\n\nGiới chuyên môn nhận định khi quy mô sản xuất đạt ngưỡng công nghiệp trong 2–3 năm tới, giá thành hệ thống tích điện hộ gia đình sẽ giảm xuống mức dễ tiếp cận hơn nhiều."
   },
   {
     "id": 28,
-    "title": "Tin kinh doanh 00028",
-    "summary": "Bản tin chuyên đề về thị trường và sản xuất.",
+    "title": "Doanh nghiệp dệt may xanh hóa dây chuyền để giữ đơn hàng xuất khẩu sang EU",
+    "summary": "Lắp đặt điện mặt trời mái nhà, tái sử dụng 60% nước nhuộm và dùng sợi tái chế giúp nhiều nhà máy kín lịch sản xuất đến hết quý III.",
     "category": "Business",
-    "published_at": "2026-01-01T00:27:00Z",
+    "published_at": "2026-01-01T10:09:00Z",
     "image_path": "/v1/images/28",
-    "body": "Bản tin mẫu số 00028 thuộc nhóm kinh doanh. Ấn bản chuyên đề giới thiệu chủ đề thị trường và sản xuất.\n\nNội dung tổng hợp dùng để kiểm thử hiển thị, tìm kiếm và đọc ngoại tuyến. Đoạn tiếp theo giúp phân biệt phần nội dung chi tiết với bản tóm tắt."
+    "body": "NAM ĐỊNH — Trước các tiêu chuẩn môi trường ngày càng khắt khe từ thị trường châu Âu và Mỹ, nhiều doanh nghiệp dệt may Việt Nam đã chủ động đầu tư chuyển đổi dây chuyền sản xuất sạch ngay từ đầu chu kỳ phục hồi đơn hàng.\n\nTại một nhà máy may xuất khẩu có 2.500 lao động ở Nam Định, hệ thống nồi hơi sinh khối thay thế than đá cùng dây chuyền thu hồi nhiệt thải giúp giảm 32% lượng phát thải khí nhà kính trên mỗi sản phẩm.\n\nNhờ đạt chứng chỉ xanh quốc tế, doanh nghiệp không chỉ giữ vững khách hàng truyền thống mà còn đàm phán được đơn giá gia công tốt hơn từ các thương hiệu thời trang thể thao cao cấp.\n\nHiệp hội Dệt may nhận định dù chi phí đầu tư ban đầu không nhỏ, đây là tấm vé thông hành bắt buộc để ngành duy trì mục tiêu kim ngạch xuất khẩu trên 44 tỷ USD."
   },
   {
     "id": 29,
-    "title": "Tin văn hóa 00029",
-    "summary": "Bản tin tổng quan về nghệ thuật và di sản.",
+    "title": "Hội sách mùa xuân ghi nhận sức mua tăng mạnh ở mảng sách lịch sử và kỹ năng nghiên cứu",
+    "summary": "Hơn 40 nhà xuất bản mang tới hàng chục nghìn tựa sách cùng nhiều buổi giao lưu tác giả, thúc đẩy văn hóa đọc bền vững trong giới sinh viên.",
     "category": "Culture",
-    "published_at": "2026-01-01T00:28:00Z",
+    "published_at": "2026-01-01T10:16:00Z",
     "image_path": "/v1/images/29",
-    "body": "Bản tin mẫu số 00029 thuộc nhóm văn hóa. Ấn bản tổng quan giới thiệu chủ đề nghệ thuật và di sản.\n\nNội dung tổng hợp dùng để kiểm thử hiển thị, tìm kiếm và đọc ngoại tuyến. Đoạn tiếp theo giúp phân biệt phần nội dung chi tiết với bản tóm tắt."
+    "body": "HÀ NỘI — Đường sách và khu vực trưng bày hội sách cuối tuần chật kín bạn đọc trẻ tìm kiếm các ấn phẩm khảo cứu văn hóa, tiểu thuyết Việt Nam đương đại và sách khoa học thường thức.\n\nĐại diện nhiều đơn vị phát hành nhận xét độc giả trẻ hiện nay ngày càng kỹ tính về chất lượng dịch thuật, biên tập và hình thức trình bày; những bộ sách bìa cứng minh họa công phu về lịch sử – địa lý Việt Nam liên tục tái bản chỉ sau vài tháng ra mắt.\n\nSong song với sách giấy, các gian hàng sách nói và sách điện tử bản quyền cũng thu hút nhiều người đi làm bận rộn muốn tận dụng thời gian di chuyển để cập nhật tri thức.\n\nCác buổi tọa đàm về phương pháp đọc sâu và ghi chép khoa học trở thành điểm nhấn được sinh viên đăng ký kín chỗ từ sớm."
   },
   {
     "id": 30,
-    "title": "Tin thể thao 00030",
-    "summary": "Bản tin tổng quan về luyện tập và thi đấu.",
+    "title": "Giải bóng rổ chuyên nghiệp khởi tranh mùa giải mới với quy định tăng cơ hội cho nội binh",
+    "summary": "Các câu lạc bộ đẩy mạnh đào tạo cầu thủ trẻ từ phong trào sinh viên, giúp chất lượng chuyên môn và tốc độ trận đấu hấp dẫn hơn ngay từ vòng mở màn.",
     "category": "Sports",
-    "published_at": "2026-01-01T00:29:00Z",
+    "published_at": "2026-01-01T10:23:00Z",
     "image_path": "/v1/images/30",
-    "body": "Bản tin mẫu số 00030 thuộc nhóm thể thao. Ấn bản tổng quan giới thiệu chủ đề luyện tập và thi đấu.\n\nNội dung tổng hợp dùng để kiểm thử hiển thị, tìm kiếm và đọc ngoại tuyến. Đoạn tiếp theo giúp phân biệt phần nội dung chi tiết với bản tóm tắt."
+    "body": "TP HCM — Mùa giải bóng rổ chuyên nghiệp năm nay chào đón sự góp mặt của nhiều gương mặt mới trưởng thành từ giải đại học toàn quốc, mang lại sức trẻ và lối chơi giàu năng lượng.\n\nViệc điều chỉnh cơ cấu sử dụng ngoại binh giúp các hậu vệ và tiền phong nội có thêm thời gian cầm bóng quyết định ở hiệp cuối, qua đó nâng cao bản lĩnh thi đấu cho đội tuyển quốc gia.\n\nSức nóng tại các nhà thi đấu tiếp tục được duy trì với tỷ lệ khán giả phủ kín khán đài cùng nhiều hoạt động tương tác sôi nổi dành cho học sinh, sinh viên vào giờ nghỉ giữa hiệp.\n\nGiới chuyên môn dự đoán cuộc đua vào vòng play-off năm nay sẽ rất cân bằng khi không còn sự chênh lệch lớn giữa nhóm đầu và nhóm giữa bảng xếp hạng."
   }
 ]

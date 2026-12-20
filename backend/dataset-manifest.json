@@ -1,10 +1,10 @@
 {
   "seed": 42,
   "record_count": 10000,
-  "dataset_sha256": "b0adc4ef5b5944f3f9d379536aca8de391b051cb78cfc1a65ff99a31250abf79",
+  "dataset_sha256": "5375fed3a69a22bea695c9a7edb2834365afd7249fffed3cc1ed324a7d35c82e",
   "image_bytes_by_width": {
-    "360": 62898336,
-    "720": 131122006,
-    "1080": 216404106
+    "360": 214471938,
+    "720": 660791516,
+    "1080": 1224438274
   }
 }

@@ -50,13 +50,31 @@ class ImagePrefetcher internal constructor(
         }.distinctUntilChanged()
         try {
             candidates.collect { desired ->
-                (jobs.keys - desired).forEach { jobs.remove(it)?.cancel() }
+                val toCancel = (jobs.keys - desired)
+                if (toCancel.isNotEmpty()) {
+                    var cancelledActive = 0
+                    toCancel.forEach { key ->
+                        val job = jobs.remove(key)
+                        if (job != null && job.isActive) {
+                            job.cancel()
+                            cancelledActive++
+                        }
+                    }
+                    if (cancelledActive > 0) usage.cancelled(cancelledActive)
+                }
                 desired.forEach { url ->
                     jobs.getOrPut(url) { launch { slot.withPermit { download(url) } } }
                 }
             }
         } finally {
-            jobs.values.forEach(Job::cancel)
+            var cancelledActive = 0
+            jobs.values.forEach { job ->
+                if (job.isActive) {
+                    job.cancel()
+                    cancelledActive++
+                }
+            }
+            if (cancelledActive > 0) usage.cancelled(cancelledActive)
         }
     }
 
