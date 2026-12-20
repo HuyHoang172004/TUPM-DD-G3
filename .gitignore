@@ -1,0 +1,12 @@
+# Local Android tools, virtual devices and runtime logs
+/.lab/
+__pycache__/
+*.py[cod]
+*.keystore
+*.jks
+
+# Generated dashboard and performance measurements
+/dashboard/node_modules/
+/dashboard/.npm-cache/
+/dashboard/dist/
+/experiments/raw/

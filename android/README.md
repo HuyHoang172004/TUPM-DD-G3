@@ -1,5 +1,11 @@
 # Adaptive News Android — phần UI và tích hợp dữ liệu
 
+## Chạy trên Windows
+
+Nhấp đúp [deploy_adaptive_news.cmd](../deploy_adaptive_news.cmd) ở thư mục gốc. Trên máy đã có bộ công cụ trong `.lab`, CMD kiểm tra thư viện Python và dữ liệu, mở FastAPI ở [127.0.0.1:8000](http://127.0.0.1:8000/health), khởi động máy ảo `AdaptiveNewsLab`, build APK debug rồi cài và mở app. Lần chạy tiếp theo dùng lại backend và máy ảo đang hoạt động. Gradle dùng khóa debug của hồ sơ Windows để cập nhật bản đã cài trên máy ảo này.
+
+Giữ cửa sổ Uvicorn mở khi dùng app. Backend tự tải lại khi mã Python trong `backend` thay đổi. Nhấn `Ctrl+C` trong cửa sổ đó để dừng API. Để dùng lại APK đã build, chạy `.\deploy_adaptive_news.cmd --skip-build` từ thư mục gốc.
+
 ## Kế hoạch triển khai
 
 1. Khóa skeleton Gradle, package và `core/contract` đúng CORE, dùng fixture để UI chạy độc lập.
