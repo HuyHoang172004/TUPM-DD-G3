@@ -12,6 +12,7 @@ import com.adaptivenews.app.BuildConfig
 import com.adaptivenews.app.adaptive.PolicyController
 import com.adaptivenews.app.core.contract.Variant
 import com.adaptivenews.app.platform.AndroidResourceMonitor
+import com.adaptivenews.app.telemetry.ComponentInitMode
 import com.adaptivenews.app.telemetry.Telemetry
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -66,12 +67,24 @@ class MainActivity : ComponentActivity() {
         telemetry = Telemetry(applicationContext, ProcessTelemetryScope.scope, runId, scenarioId, variant)
         monitor = AndroidResourceMonitor(applicationContext, activityScope)
         controller = PolicyController(monitor, telemetry, activityScope, variant)
-        val newsData = RepositoryBinding.bind(applicationContext, controller, monitor, telemetry, activityScope)
+        val newsData = RepositoryBinding.bind(
+            applicationContext, controller, monitor, telemetry, activityScope,
+            metricsEnabled = !automatedRun,
+        )
+        // U6 contrast: V1 warms ImageLoader eagerly on startup; V2/V3 initialize it lazily on first screen compose
+        if (variant == Variant.V1) {
+            ImageLoaderHolder.get(
+                applicationContext, controller.policy.value.memoryCacheBytes,
+                newsData.imageCalls, newsData.metrics, lazyMode = false,
+            )
+        } else {
+            newsData.metrics.recordComponentInit("Coil ImageLoader", ComponentInitMode.DEFERRED, 0.0)
+        }
         newsData.resetPrefetchUsage()
         val factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T =
-                AppViewModel(newsData, controller, telemetry, variant) as T
+                AppViewModel(newsData, controller, telemetry, variant, automatedRun) as T
         }
         viewModel = ViewModelProvider(this, factory)[AppViewModel::class.java]
         telemetry.record("run_start", attrs = runIdentity + mapOf(
@@ -84,6 +97,7 @@ class MainActivity : ComponentActivity() {
                 viewModel = viewModel,
                 onVariantSelected = { selected ->
                     prefs.edit().putString("variant", selected.name).apply()
+                    ImageLoaderHolder.reset()
                     startActivity(Intent(this, MainActivity::class.java))
                     finish()
                 },

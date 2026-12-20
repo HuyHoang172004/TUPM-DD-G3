@@ -9,16 +9,20 @@ import sqlite3
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing, nullcontext
 from datetime import datetime, timedelta, timezone
+from functools import lru_cache
 from itertools import islice
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageEnhance, ImageOps
+
+from .editorial_content import build_article
 
 SEED = 42
 COUNT = 10_000
 WIDTHS = (360, 720, 1080)
 BACKEND = Path(__file__).resolve().parent
+EDITORIAL_PHOTOS = BACKEND / "assets" / "editorial_photos"
 FIXTURES = BACKEND.parent / "android" / "app" / "src" / "main" / "assets" / "news_fixture"
 TOPICS = {
     "Technology": ("công nghệ", "thiết bị và dịch vụ số", (24, 75, 124)),
@@ -35,30 +39,30 @@ def canonical(value):
 
 def records():
     rng = random.Random(SEED)
-    start = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    start = datetime(2026, 1, 1, 7, 0, tzinfo=timezone.utc)
     categories = tuple(TOPICS)
     for article_id in range(1, COUNT + 1):
         category = categories[(article_id - 1) % len(categories)]
-        label, subject, color = TOPICS[category]
-        edition = rng.choice(("tổng quan", "góc nhìn", "chuyên đề", "điểm tin"))
-        yield {
-            "id": article_id,
-            "title": f"Tin {label} {article_id:05d}",
-            "summary": f"Bản tin {edition} về {subject}.",
-            "category": category,
-            "published_at": (start + timedelta(minutes=article_id - 1))
-            .isoformat(timespec="seconds").replace("+00:00", "Z"),
-            "image_path": f"/v1/images/{article_id}",
-            "body": (
-                f"Bản tin mẫu số {article_id:05d} thuộc nhóm {label}. "
-                f"Ấn bản {edition} giới thiệu chủ đề {subject}.\n\n"
-                "Nội dung tổng hợp dùng để kiểm thử hiển thị, tìm kiếm và đọc ngoại tuyến. "
-                "Đoạn tiếp theo giúp phân biệt phần nội dung chi tiết với bản tóm tắt."
-            ),
-        }, color
+        _, _, color = TOPICS[category]
+        published_at = (start + timedelta(minutes=(article_id - 1) * 7)) \
+            .isoformat(timespec="seconds").replace("+00:00", "Z")
+        article = build_article(article_id, category, rng, published_at)
+        yield article, color
 
 
-def illustration(article_id, background):
+@lru_cache(maxsize=8)
+def load_category_photos(category):
+    folder = EDITORIAL_PHOTOS / category.lower()
+    if not folder.exists():
+        return ()
+    loaded = []
+    for path in sorted(folder.glob("*.jpg")):
+        with Image.open(path) as img:
+            loaded.append(ImageOps.fit(img.convert("RGB"), (1080, 720), Image.Resampling.LANCZOS))
+    return tuple(loaded)
+
+
+def fallback_illustration(article_id, background):
     rng = random.Random(SEED + article_id)
     image = Image.new("RGB", (1080, 720), background)
     draw = ImageDraw.Draw(image)
@@ -73,10 +77,36 @@ def illustration(article_id, background):
     return image
 
 
+def illustration(article_id, background, category="Technology"):
+    photos = load_category_photos(category)
+    if not photos:
+        return fallback_illustration(article_id, background)
+    slot = max(0, (article_id - 1) // 5)
+    base = photos[slot % len(photos)]
+    # Keep first pass (1..25) crisp with minimal framing shift; diversify subsequent articles deterministically.
+    if article_id <= 25:
+        return base.copy()
+    rng = random.Random(SEED + article_id)
+    img = base.copy()
+    if rng.random() < 0.5:
+        img = ImageOps.mirror(img)
+    zoom = rng.uniform(0.88, 0.99)
+    crop_w = int(1080 * zoom)
+    crop_h = int(720 * zoom)
+    left = rng.randint(0, 1080 - crop_w)
+    top = rng.randint(0, 720 - crop_h)
+    img = img.crop((left, top, left + crop_w, top + crop_h)).resize(
+        (1080, 720), Image.Resampling.BILINEAR
+    )
+    img = ImageEnhance.Brightness(img).enhance(rng.uniform(0.94, 1.06))
+    img = ImageEnhance.Contrast(img).enhance(rng.uniform(0.95, 1.07))
+    return img
+
+
 def render(task):
     output, article, color = task
     article_id = article["id"]
-    source = illustration(article_id, color)
+    source = illustration(article_id, color, article["category"])
     images = []
     for width in WIDTHS:
         path = output / "images" / str(width) / f"{article_id}.webp"
@@ -148,7 +178,7 @@ def write_fixture(directory):
         (directory / filename).write_text(
             json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
         )
-    illustration(0, (68, 86, 105)).resize(
+    illustration(1, (68, 86, 105), "Technology").resize(
         (360, 240), Image.Resampling.LANCZOS
     ).save(directory / "placeholder.webp", "WEBP", quality=78, method=0)
 
@@ -157,19 +187,23 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=BACKEND / "generated")
     parser.add_argument("--fixtures-only", action="store_true")
+    parser.add_argument("--force", action="store_true", help="Replace existing output directory")
     parser.add_argument("--jobs", type=int, default=min(6, os.cpu_count() or 1))
     args = parser.parse_args()
     if args.fixtures_only:
         write_fixture(FIXTURES)
         return
-    if args.output.exists():
-        parser.error("output already exists; use a new output directory")
+    if args.output.exists() and not args.force:
+        parser.error("output already exists; use --force or a new output directory")
     if args.jobs < 1:
         parser.error("--jobs must be positive")
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(prefix=".dataset-", dir=args.output.parent) as staging:
         dataset = Path(staging) / "dataset"
         manifest = generate(dataset, jobs=args.jobs)
+        if args.output.exists() and args.force:
+            import shutil
+            shutil.rmtree(args.output)
         dataset.rename(args.output)
         print(json.dumps(manifest, indent=2))
 

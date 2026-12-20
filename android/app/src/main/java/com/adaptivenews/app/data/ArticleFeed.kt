@@ -28,6 +28,7 @@ import kotlinx.coroutines.flow.onStart
 class ArticleFeed(
     private val repository: NewsRepository,
     private val policies: PolicyProvider,
+    private val onQueryDispatched: (String) -> Unit = {},
 ) {
     /** V1 feed/search. Each query loads all summaries, in contract-sized batches. */
     fun eager(
@@ -75,7 +76,12 @@ class ArticleFeed(
     ): Flow<T> = queries.map(String::trim)
         .distinctUntilChanged()
         .debounce(300)
-        .flatMapLatest { query -> refreshes.onStart { emit(Unit) }.flatMapLatest { load(query) } }
+        .flatMapLatest { query ->
+            refreshes.onStart { emit(Unit) }.flatMapLatest {
+                if (query.isNotEmpty()) onQueryDispatched(query)
+                load(query)
+            }
+        }
         .buffer(0)
 }
 

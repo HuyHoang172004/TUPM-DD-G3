@@ -1,5 +1,6 @@
 package com.adaptivenews.app.adaptive
 
+import com.adaptivenews.app.core.contract.AnimationLevel
 import com.adaptivenews.app.core.contract.LinkQuality
 import com.adaptivenews.app.core.contract.MemoryPressure
 import com.adaptivenews.app.core.contract.Mode
@@ -8,6 +9,8 @@ import com.adaptivenews.app.core.contract.Thermal
 import com.adaptivenews.app.core.contract.Variant
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AdaptiveEngineTest {
@@ -97,9 +100,39 @@ class AdaptiveEngineTest {
         val v2 = AdaptiveEngine(Variant.V2).evaluate(snapshot(metered = true))
         assertEquals(Mode.BASELINE, v1.mode)
         assertEquals(1080, v1.imageWidth)
+        assertEquals(AnimationLevel.FULL, v1.animationLevel)
         assertEquals(Mode.BALANCED, v2.mode)
+        assertEquals(AnimationLevel.REDUCED, v2.animationLevel)
         assertEquals(4, v2.prefetchCount)
         assertEquals(4, v2.maxConcurrentRequests)
         assertFalse(AdaptiveEngine(Variant.V2).evaluate(snapshot(link = LinkQuality.OFFLINE)).allowNetwork)
+    }
+
+    @Test fun engineDiagnosticsExposeHysteresisCooldownAndOscillationSuppression() {
+        val engine = AdaptiveEngine(Variant.V3)
+        repeat(3) { engine.evaluate(snapshot(it * 5_000L)) }
+        assertEquals(Mode.PERFORMANCE, engine.diagnostics.currentMode)
+        assertEquals(1, engine.diagnostics.modeSwitches)
+
+        // Single moderate sample followed by normal should count as suppressed oscillation
+        engine.evaluate(snapshot(15_000L, memory = MemoryPressure.MODERATE))
+        assertEquals(Mode.BALANCED, engine.diagnostics.pendingMode)
+        assertEquals(1, engine.diagnostics.consecutiveSamples)
+        assertEquals(2, engine.diagnostics.requiredSamples)
+
+        engine.evaluate(snapshot(20_000L, memory = MemoryPressure.NORMAL))
+        assertEquals(Mode.PERFORMANCE, engine.diagnostics.currentMode)
+        assertEquals(1, engine.diagnostics.suppressedOscillations)
+
+        // Critical triggers immediate emergency ECO with OFF animation
+        val eco = engine.evaluate(snapshot(25_000L, memory = MemoryPressure.CRITICAL))
+        assertEquals(Mode.ECO, eco.mode)
+        assertEquals(AnimationLevel.OFF, eco.animationLevel)
+        assertTrue(engine.diagnostics.emergencyTriggered)
+
+        // Immediate recovery attempt should show active cooldown remaining
+        engine.evaluate(snapshot(30_000L, memory = MemoryPressure.NORMAL))
+        assertTrue(engine.diagnostics.cooldownRemainingMs > 0L)
+        assertNotNull(engine.diagnostics.recoveryBlockedReason)
     }
 }

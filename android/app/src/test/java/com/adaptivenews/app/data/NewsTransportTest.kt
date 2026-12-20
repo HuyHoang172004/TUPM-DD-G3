@@ -4,6 +4,7 @@ import com.adaptivenews.app.core.contract.ArticleSummary
 import com.adaptivenews.app.core.contract.Mode
 import com.adaptivenews.app.core.contract.Policy
 import com.adaptivenews.app.core.contract.PolicyProvider
+import com.adaptivenews.app.telemetry.OptimizationMetricsStore
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
@@ -53,6 +54,10 @@ class NewsTransportTest {
         assertEquals(200, get("v1/images/1?width=720"))
         assertEquals(504, get("v1/images/2?width=720"))
         assertEquals(2, serverRequests.get())
+        assertTrue(metrics.stats.value.httpCacheHits >= 2L)
+        assertEquals(1L, metrics.stats.value.http304Count)
+        assertTrue(metrics.stats.value.webpBaselineBytesSaved >= 8192L)
+        assertTrue(metrics.stats.value.peakActiveRequests >= 1)
     }
 
     @Test
@@ -131,6 +136,7 @@ class NewsTransportTest {
         val policies = object : PolicyProvider { override val policy = state }
         val serverRequests = AtomicInteger()
         val events = CopyOnWriteArrayList<Event>()
+        val metrics = OptimizationMetricsStore(initialEnabled = true)
         private val payload = ByteArray(8192) { it.toByte() }
         private val server = MockWebServer().apply {
             dispatcher = object : Dispatcher() {
@@ -139,6 +145,10 @@ class NewsTransportTest {
                     val response = MockResponse()
                         .setHeader("ETag", "\"fixture\"")
                         .setHeader("Cache-Control", "public, max-age=3600")
+                        .setHeader("X-Image-Width", "720")
+                        .setHeader("X-Image-Format", "webp")
+                        .setHeader("X-Image-Bytes", payload.size.toString())
+                        .setHeader("X-Image-Baseline-Bytes", (payload.size * 2).toString())
                     return if (request.getHeader("If-None-Match") == "\"fixture\"") {
                         response.setResponseCode(304)
                     } else {
@@ -153,10 +163,10 @@ class NewsTransportTest {
         private val telemetry = DataTelemetry { event, value, _, attrs ->
             events.add(Event(event, value, attrs))
         }
-        val usage = PrefetchUsage(telemetry)
-        private val transport = NewsTransport(policies, telemetry, usage, {}) {
+        val usage = PrefetchUsage(telemetry, metrics)
+        private val transport = NewsTransport(policies, telemetry, usage, {}, {
             System.nanoTime() / 1_000_000
-        }
+        }, metrics)
         val client = OkHttpClient.Builder().cache(cache)
             .addInterceptor(transport.application)
             .addNetworkInterceptor(transport.network)

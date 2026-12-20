@@ -5,16 +5,17 @@ import android.os.Build
 import androidx.work.WorkManager
 import com.adaptivenews.app.adaptive.AdaptiveEngine
 import com.adaptivenews.app.adaptive.PolicyController
+import com.adaptivenews.app.core.contract.LinkQuality
+import com.adaptivenews.app.core.contract.MemoryPressure
 import com.adaptivenews.app.core.contract.Policy
 import com.adaptivenews.app.core.contract.PolicyProvider
 import com.adaptivenews.app.core.contract.ResourceSnapshot
-import com.adaptivenews.app.core.contract.MemoryPressure
 import com.adaptivenews.app.core.contract.Thermal
-import com.adaptivenews.app.core.contract.LinkQuality
 import com.adaptivenews.app.core.contract.Variant
 import com.adaptivenews.app.data.DataTelemetry
 import com.adaptivenews.app.data.NewsData
 import com.adaptivenews.app.platform.ArticleRequestSignal
+import com.adaptivenews.app.telemetry.OptimizationMetricsStore
 import com.adaptivenews.app.telemetry.Telemetry
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -26,7 +27,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrl
 
-/** One data graph per process; each Activity binds its current policy and run telemetry. */
+/** One data graph per process; rebuilds cleanly on variant switch so U6/D7 reflect the active variant. */
 object RepositoryBinding {
     private val processScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private lateinit var policyState: MutableStateFlow<Policy>
@@ -34,6 +35,7 @@ object RepositoryBinding {
         override val policy: StateFlow<Policy> get() = policyState
     }
     private var graph: NewsData? = null
+    private var graphVariant: Variant? = null
     private var syncJob: Job? = null
     private var policyJob: Job? = null
     @Volatile private var currentTelemetry: Telemetry? = null
@@ -47,6 +49,7 @@ object RepositoryBinding {
         signal: ArticleRequestSignal,
         telemetry: Telemetry,
         activityScope: CoroutineScope,
+        metricsEnabled: Boolean = true,
     ): NewsData {
         policyJob?.cancel()
         if (!::policyState.isInitialized) policyState = MutableStateFlow(controller.policy.value)
@@ -55,15 +58,35 @@ object RepositoryBinding {
         currentController = controller
         articleSignal = signal
         policyJob = activityScope.launch { controller.policy.collect { policyState.value = it } }
-        val bound = data(context)
-        if (syncJob == null) syncJob = bound.startSync(processScope)
+
+        // If the user switched Variant (e.g. V1 <-> V2 <-> V3), rebuild NewsData so U6 (Eager vs Lazy)
+        // and OkHttp Dispatcher reflect the newly selected variant cleanly.
+        if (graph != null && graphVariant != controller.variant) {
+            val stale = graph
+            graph = null
+            syncJob?.cancel()
+            syncJob = null
+            if (stale != null) processScope.launch { stale.close() }
+        }
+        val bound = data(context, controller.variant, metricsEnabled)
+        bound.metrics.enabled = metricsEnabled
+        if (syncJob == null) {
+            if (controller.policy.value.optimized) {
+                // U6 Lazy Init: defer WorkManager scheduling off the critical onCreate path
+                syncJob = processScope.launch { bound.startSync(processScope) }
+            } else {
+                // V1 Baseline: schedule synchronously on startup
+                syncJob = bound.startSync(processScope)
+            }
+        }
         return bound
     }
 
     /** Also available when WorkManager starts the process without an Activity. */
     @Synchronized
-    fun data(context: Context): NewsData {
-        if (!::policyState.isInitialized) policyState = MutableStateFlow(initialPolicy(context))
+    fun data(context: Context, variant: Variant? = null, metricsEnabled: Boolean = true): NewsData {
+        val activeVariant = variant ?: currentVariant(context)
+        if (!::policyState.isInitialized) policyState = MutableStateFlow(initialPolicy(activeVariant))
         return graph ?: NewsData(
             context,
             (if (Build.HARDWARE.contains("ranchu", ignoreCase = true) ||
@@ -79,17 +102,22 @@ object RepositoryBinding {
                 )
             },
             onArticleNetworkSuccess = { duration -> articleSignal?.successfulRequest(duration) },
-        ).also { graph = it }
+            metrics = OptimizationMetricsStore(initialEnabled = metricsEnabled),
+        ).also {
+            graph = it
+            graphVariant = activeVariant
+        }
     }
 
-    private fun initialPolicy(context: Context): Policy {
-        val selected = context.getSharedPreferences("lab", Context.MODE_PRIVATE)
+    private fun currentVariant(context: Context): Variant =
+        context.getSharedPreferences("lab", Context.MODE_PRIVATE)
             .getString("variant", "V2")
             ?.let { runCatching { Variant.valueOf(it) }.getOrNull() } ?: Variant.V2
-        return AdaptiveEngine(selected).evaluate(ResourceSnapshot(
-            0, MemoryPressure.UNKNOWN, null, null, Thermal.UNKNOWN, LinkQuality.UNKNOWN, null,
-        ))
-    }
+
+    private fun initialPolicy(selected: Variant): Policy =
+        AdaptiveEngine(selected).evaluate(
+            ResourceSnapshot(0, MemoryPressure.UNKNOWN, null, null, Thermal.UNKNOWN, LinkQuality.UNKNOWN, null)
+        )
 
     fun unbind(telemetry: Telemetry) {
         if (currentTelemetry === telemetry) {
@@ -107,6 +135,7 @@ object RepositoryBinding {
             policyJob = null
             syncJob?.cancel()
             syncJob = null
+            graphVariant = null
             graph.also { graph = null }
         }
         withContext(Dispatchers.IO) {

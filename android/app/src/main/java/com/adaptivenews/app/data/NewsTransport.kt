@@ -2,12 +2,14 @@ package com.adaptivenews.app.data
 
 import android.os.SystemClock
 import com.adaptivenews.app.core.contract.PolicyProvider
+import com.adaptivenews.app.telemetry.OptimizationMetricsStore
 import java.io.IOException
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
 import okhttp3.CacheControl
 import okhttp3.Interceptor
+import okhttp3.Response
 import okhttp3.ResponseBody
 import okio.Buffer
 import okio.ForwardingSource
@@ -21,6 +23,7 @@ internal class NewsTransport(
     private val usage: PrefetchUsage,
     private val onArticleNetworkSuccess: (Long) -> Unit,
     private val monotonicMillis: () -> Long = SystemClock::elapsedRealtime,
+    private val metrics: OptimizationMetricsStore? = null,
 ) {
     private class Trace(val start: Long) {
         val bytes = AtomicLong(0)
@@ -30,7 +33,9 @@ internal class NewsTransport(
         var dispatchedAt = start
     }
 
-    private val gate = RequestGate(policies)
+    private val gate = RequestGate(policies) { active, queued, preempted ->
+        metrics?.onGateState(active, queued, preempted)
+    }
 
     val application = Interceptor { chain ->
         val original = chain.request()
@@ -51,13 +56,15 @@ internal class NewsTransport(
             if (!trace.ended.compareAndSet(false, true)) return
             val elapsed = monotonicMillis() - trace.start
             val bytes = trace.bytes.get()
+            val cancelled = call.isCanceled()
             val status = when {
-                call.isCanceled() -> "cancelled"
+                cancelled -> "cancelled"
                 failed -> "io_error"
                 else -> trace.responseCode
             }
             val success = complete && status is Int && status in 200..299
             try {
+                metrics?.onHttpRequestEnd(trace.cacheSource, bytes, cancelled)
                 telemetry.emit(
                     "request_end", elapsed, "ms", mapOf(
                         "request_id" to requestId,
@@ -103,6 +110,9 @@ internal class NewsTransport(
                 response.networkResponse != null -> "network"
                 response.cacheResponse != null -> "cache"
                 else -> "none"
+            }
+            if (kind == "image" && response.isSuccessful) {
+                recordImageHeaders(path, original.url.queryParameter("width"), response, trace.cacheSource, prefetch)
             }
             val body = response.body
             if (body == null) {
@@ -156,6 +166,25 @@ internal class NewsTransport(
                         super.read(sink, byteCount).also { if (it > 0) trace.bytes.addAndGet(it) }
                 }
             }).build()
+    }
+
+    private fun recordImageHeaders(
+        path: String,
+        widthParam: String?,
+        response: Response,
+        cacheSource: String,
+        prefetch: Boolean,
+    ) {
+        val articleId = path.removePrefix("/v1/images/").toLongOrNull() ?: return
+        val width = response.header("X-Image-Width")?.toIntOrNull()
+            ?: widthParam?.toIntOrNull()
+            ?: policies.policy.value.imageWidth
+        val format = response.header("X-Image-Format") ?: "webp"
+        val bytes = response.header("X-Image-Bytes")?.toLongOrNull()
+            ?: response.body?.contentLength()?.takeIf { it > 0 }
+            ?: 0L
+        val baselineBytes = response.header("X-Image-Baseline-Bytes")?.toLongOrNull() ?: bytes
+        metrics?.onImageHeader(articleId, width, format, bytes, baselineBytes, cacheSource, prefetch)
     }
 
     private fun ResponseBody.wrap(transform: (okio.BufferedSource) -> ForwardingSource): ResponseBody {
