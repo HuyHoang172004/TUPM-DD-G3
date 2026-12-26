@@ -1,5 +1,6 @@
 package com.adaptivenews.app.ui
 
+import android.content.ComponentCallbacks2
 import android.content.Context
 import android.os.SystemClock
 import coil3.ImageLoader
@@ -46,6 +47,27 @@ object ImageLoaderHolder {
             }
         }
         return requireNotNull(loader)
+    }
+
+    /**
+     * M3 Proactive Memory Eviction: trims or clears the LRU image cache when Android signals
+     * memory pressure (onTrimMemory) or when V3 enters ECO due to memory_critical.
+     */
+    @Synchronized
+    fun trimMemory(level: Int, metrics: OptimizationMetricsStore? = null): Long {
+        val cache = loader?.memoryCache ?: return 0L
+        val before = cache.size
+        @Suppress("DEPRECATION")
+        when {
+            level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW ||
+                level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND -> cache.clear()
+            else -> cache.trimToSize(cache.size / 2L)
+        }
+        val after = cache.size
+        val reclaimed = (before - after).coerceAtLeast(0L)
+        metrics?.onMemoryTrimEviction(reclaimed)
+        metrics?.onMemoryCacheStats(after, cache.maxSize)
+        return reclaimed
     }
 
     @Synchronized

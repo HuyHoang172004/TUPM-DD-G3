@@ -24,6 +24,7 @@ internal class NewsTransport(
     private val onArticleNetworkSuccess: (Long) -> Unit,
     private val monotonicMillis: () -> Long = SystemClock::elapsedRealtime,
     private val metrics: OptimizationMetricsStore? = null,
+    private val demoSlow3g: () -> Boolean = { false },
 ) {
     private class Trace(val start: Long) {
         val bytes = AtomicLong(0)
@@ -97,6 +98,7 @@ internal class NewsTransport(
             acquired = true
             val policy = policies.policy.value
             val builder = original.newBuilder().tag(Trace::class.java, trace)
+            if (demoSlow3g()) builder.header("X-Demo-Throttle", "3g")
             when {
                 !policy.allowNetwork -> builder.cacheControl(CacheControl.FORCE_CACHE)
                 !policy.optimized -> builder.cacheControl(uncached)

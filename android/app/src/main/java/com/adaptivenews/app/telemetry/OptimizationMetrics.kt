@@ -23,10 +23,16 @@ data class ImageLoadInfo(
     val decodedWidth: Int = 0,
     val decodedHeight: Int = 0,
     val dataSource: String = "NETWORK",
-    val fromPrefetch: Boolean = false
+    val fromPrefetch: Boolean = false,
+    val bitmapConfig: String = "ARGB_8888",
 ) {
+    val bytesPerPixel: Long
+        get() = if (bitmapConfig == "RGB_565") 2L else 4L
+
     val estimatedBitmapKiB: Long
-        get() = if (decodedWidth > 0 && decodedHeight > 0) (decodedWidth.toLong() * decodedHeight * 4L) / 1024L else 0L
+        get() = if (decodedWidth > 0 && decodedHeight > 0) {
+            (decodedWidth.toLong() * decodedHeight * bytesPerPixel) / 1024L
+        } else 0L
 
     val savingsPctVs1080: Int
         get() = if (baselineBytes > 0 && bytes > 0 && baselineBytes > bytes) {
@@ -38,7 +44,8 @@ data class WorkManagerStatus(
     val state: String = "CHƯA LÊN LỊCH",
     val uniqueWorkCount: Int = 0,
     val intervalMinutes: Long = 0L,
-    val lastSyncedBatchCount: Int = 0
+    val lastSyncedBatchCount: Int = 0,
+    val constraintsLabel: String = "Mạng bất kỳ",
 )
 
 data class DatasetMeta(
@@ -84,70 +91,85 @@ data class ConcurrencyProbeResult(
     val elapsedMs: Long
 )
 
+data class ComputeProbeResult(
+    val itemCount: Int,
+    val computeTimeMs: Double,
+    val workerThreadName: String,
+    val mainThreadBlockedMs: Double,
+    val matchedCount: Int,
+)
+
 data class OptimizationLiveStats(
-    // U1 & U2
-    val listItemBinds: Long = 0L,
-    val itemCompositions: Long = 0L,
-    val feedScreenRecompositions: Long = 0L,
-    // U3
+    // P1: Graphics Pipeline (WebP + Subsampling + Hardware / RGB_565)
     val lastDecodedWidth: Int = 0,
     val lastDecodedHeight: Int = 0,
     val lastRequestedImageWidth: Int = 0,
     val lastDecodedBitmapKiB: Long = 0L,
-    // U4
+    val lastBitmapConfig: String = "ARGB_8888",
+    val webpSamplesCount: Long = 0L,
+    val webpTotalFetchedBytes: Long = 0L,
+    val webpBaselineBytesSaved: Long = 0L,
+    val datasetMeta: DatasetMeta? = null,
+    // P2: UI & FrameMetrics (FPS, Frame p95, Jank %, Compositions)
+    val listItemBinds: Long = 0L,
+    val itemCompositions: Long = 0L,
+    val feedScreenRecompositions: Long = 0L,
+    val frameFps: Double = 0.0,
+    val frameP95Ms: Double = 0.0,
+    val frameJankPct: Double = 0.0,
+    val totalMeasuredFrames: Long = 0L,
+    // P3: Tiered Memory & Proactive Eviction (Paging + LRU + onTrimMemory + Heap)
+    val loadedItemsCount: Int = 0,
+    val pagesFetched: Long = 0L,
     val memoryCacheHits: Long = 0L,
     val memoryCacheMisses: Long = 0L,
     val memoryCacheUsedBytes: Long = 0L,
     val memoryCacheMaxBytes: Long = 0L,
-    // U6
-    val startupInitMs: Double = 0.0,
-    val lazyInitEnabled: Boolean = false,
-    val componentInits: Map<String, ComponentInitInfo> = emptyMap(),
-    // D1
-    val loadedItemsCount: Int = 0,
-    val pagesFetched: Long = 0L,
-    // D2
+    val javaHeapUsedMiB: Double = 0.0,
+    val javaHeapMaxMiB: Double = 0.0,
+    val nativeHeapMiB: Double = 0.0,
+    val memoryTrimEvictions: Long = 0L,
+    val memoryBytesReclaimed: Long = 0L,
+    // P4: SQLite WAL + Composite B-Tree Index + Offline
+    val sqliteJournalMode: String = "WAL",
     val roomQueryPlan: String = "Chưa đo",
     val roomLastQueryMs: Double = 0.0,
     val roomIndexBench: RoomIndexBenchResult? = null,
-    // D3
-    val searchKeystrokes: Long = 0L,
-    val searchRequestsSent: Long = 0L,
-    val searchQueriesFiltered: Long = 0L,
-    // D4
+    // P5: 3-Tier Network (Coalescing + Disk Cache + ETag 304)
     val httpCacheHits: Long = 0L,
     val http304Count: Long = 0L,
     val httpNetworkCount: Long = 0L,
     val networkBodyBytes: Long = 0L,
     val httpSavedBytes: Long = 0L,
     val etagProbe: EtagProbeResult? = null,
-    // D5
     val dedupTotalCalls: Long = 0L,
     val dedupCoalescedCount: Long = 0L,
     val dedupProbe: DedupProbeResult? = null,
-    // D6
+    // P6: Priority Concurrency Gate + Cancellation-Aware Prefetch
     val prefetchCompleted: Long = 0L,
     val prefetchUsed: Long = 0L,
     val prefetchCancelled: Long = 0L,
     val prefetchTotalBytes: Long = 0L,
     val prefetchUsedBytes: Long = 0L,
-    // D7
     val activeRequests: Int = 0,
     val peakActiveRequests: Int = 0,
     val queuedRequests: Int = 0,
     val maxQueuedRequests: Int = 0,
     val preemptedPrefetches: Long = 0L,
     val concurrencyProbe: ConcurrencyProbeResult? = null,
-    // D8
+    // P7: Startup Lazy Init + CPU Compute Offload + Reactive Backpressure
+    val startupInitMs: Double = 0.0,
+    val lazyInitEnabled: Boolean = false,
+    val componentInits: Map<String, ComponentInitInfo> = emptyMap(),
+    val searchKeystrokes: Long = 0L,
+    val searchRequestsSent: Long = 0L,
+    val searchQueriesFiltered: Long = 0L,
     val cancelledRequests: Long = 0L,
     val ioDispatcherCalls: Long = 0L,
-    // D9
+    val cpuDefaultCalls: Long = 0L,
+    val computeProbe: ComputeProbeResult? = null,
+    // P8: Power-Aware WorkManager Batching
     val workManagerStatus: WorkManagerStatus = WorkManagerStatus(),
-    // D10
-    val webpSamplesCount: Long = 0L,
-    val webpTotalFetchedBytes: Long = 0L,
-    val webpBaselineBytesSaved: Long = 0L,
-    val datasetMeta: DatasetMeta? = null,
     // Per-article image telemetry for badge rendering
     val imageMetaByArticle: Map<Long, ImageLoadInfo> = emptyMap(),
     val lastImageHeaderBytes: Long = 0L,
@@ -183,7 +205,6 @@ class OptimizationMetricsStore(initialEnabled: Boolean = true) {
     private val mutableStats = MutableStateFlow(OptimizationLiveStats())
     val stats: StateFlow<OptimizationLiveStats> = mutableStats.asStateFlow()
 
-    // Cached wire metadata keyed by articleId so Coil onSuccess can merge decoded dimensions with wire bytes
     private val wireMeta = ConcurrentHashMap<Long, WireImageHeader>()
 
     data class WireImageHeader(
@@ -203,6 +224,7 @@ class OptimizationMetricsStore(initialEnabled: Boolean = true) {
                 componentInits = current.componentInits,
                 workManagerStatus = current.workManagerStatus,
                 datasetMeta = current.datasetMeta,
+                sqliteJournalMode = current.sqliteJournalMode,
                 roomQueryPlan = current.roomQueryPlan,
                 roomLastQueryMs = current.roomLastQueryMs,
             )
@@ -227,6 +249,39 @@ class OptimizationMetricsStore(initialEnabled: Boolean = true) {
     fun onFeedScreenComposed() {
         if (!enabled) return
         mutableStats.update { it.copy(feedScreenRecompositions = it.feedScreenRecompositions + 1) }
+    }
+
+    fun onFrameMetrics(fps: Double, p95Ms: Double, jankPct: Double, totalFrames: Long) {
+        if (!enabled) return
+        mutableStats.update {
+            it.copy(
+                frameFps = fps,
+                frameP95Ms = p95Ms,
+                frameJankPct = jankPct,
+                totalMeasuredFrames = totalFrames,
+            )
+        }
+    }
+
+    fun onHeapSample(javaUsedMiB: Double, javaMaxMiB: Double, nativeMiB: Double) {
+        if (!enabled) return
+        mutableStats.update {
+            it.copy(
+                javaHeapUsedMiB = javaUsedMiB,
+                javaHeapMaxMiB = javaMaxMiB,
+                nativeHeapMiB = nativeMiB,
+            )
+        }
+    }
+
+    fun onMemoryTrimEviction(bytesReclaimed: Long) {
+        if (!enabled) return
+        mutableStats.update {
+            it.copy(
+                memoryTrimEvictions = it.memoryTrimEvictions + 1,
+                memoryBytesReclaimed = it.memoryBytesReclaimed + bytesReclaimed.coerceAtLeast(0L),
+            )
+        }
     }
 
     fun onImageHeader(
@@ -277,13 +332,15 @@ class OptimizationMetricsStore(initialEnabled: Boolean = true) {
         decodedHeight: Int,
         dataSource: String,
         cacheUsedBytes: Long,
-        cacheMaxBytes: Long
+        cacheMaxBytes: Long,
+        bitmapConfig: String = "ARGB_8888",
     ) {
         if (!enabled) return
         val wire = wireMeta[articleId]
         val isMemHit = dataSource == "MEMORY_CACHE"
+        val bpp = if (bitmapConfig == "RGB_565") 2L else 4L
         val bitmapKiB = if (decodedWidth > 0 && decodedHeight > 0) {
-            (decodedWidth.toLong() * decodedHeight * 4L) / 1024L
+            (decodedWidth.toLong() * decodedHeight * bpp) / 1024L
         } else 0L
         mutableStats.update { current ->
             val existing = current.imageMetaByArticle[articleId]
@@ -297,12 +354,14 @@ class OptimizationMetricsStore(initialEnabled: Boolean = true) {
                 decodedHeight = decodedHeight,
                 dataSource = dataSource,
                 fromPrefetch = wire?.fromPrefetch ?: existing?.fromPrefetch ?: false,
+                bitmapConfig = bitmapConfig,
             )
             current.copy(
                 lastDecodedWidth = decodedWidth,
                 lastDecodedHeight = decodedHeight,
                 lastRequestedImageWidth = requestedWidth,
                 lastDecodedBitmapKiB = bitmapKiB,
+                lastBitmapConfig = bitmapConfig,
                 memoryCacheHits = current.memoryCacheHits + if (isMemHit) 1 else 0,
                 memoryCacheMisses = current.memoryCacheMisses + if (isMemHit) 0 else 1,
                 memoryCacheUsedBytes = cacheUsedBytes,
@@ -332,12 +391,13 @@ class OptimizationMetricsStore(initialEnabled: Boolean = true) {
         mutableStats.update { it.copy(pagesFetched = it.pagesFetched + 1) }
     }
 
-    fun onRoomQuery(plan: String?, durationMs: Double) {
+    fun onRoomQuery(plan: String?, durationMs: Double, journalMode: String? = null) {
         if (!enabled) return
         mutableStats.update {
             it.copy(
                 roomQueryPlan = plan ?: it.roomQueryPlan,
                 roomLastQueryMs = durationMs,
+                sqliteJournalMode = journalMode ?: it.sqliteJournalMode,
             )
         }
     }
@@ -441,6 +501,15 @@ class OptimizationMetricsStore(initialEnabled: Boolean = true) {
     fun onIoCall() {
         if (!enabled) return
         mutableStats.update { it.copy(ioDispatcherCalls = it.ioDispatcherCalls + 1) }
+    }
+
+    fun onCpuDefaultCall() {
+        if (!enabled) return
+        mutableStats.update { it.copy(cpuDefaultCalls = it.cpuDefaultCalls + 1) }
+    }
+
+    fun onComputeProbe(result: ComputeProbeResult) {
+        mutableStats.update { it.copy(computeProbe = result) }
     }
 
     fun onWorkManagerUpdate(status: WorkManagerStatus) {

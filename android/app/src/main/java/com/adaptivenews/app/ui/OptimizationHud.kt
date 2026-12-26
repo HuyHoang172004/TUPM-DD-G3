@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -35,10 +34,33 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.adaptivenews.app.core.contract.AnimationLevel
 import com.adaptivenews.app.core.contract.EngineDiagnostics
+import com.adaptivenews.app.core.contract.Mode
 import com.adaptivenews.app.core.contract.Policy
 import com.adaptivenews.app.core.contract.Variant
+import com.adaptivenews.app.telemetry.ComponentInitMode
 import com.adaptivenews.app.telemetry.ImageLoadInfo
 import com.adaptivenews.app.telemetry.OptimizationLiveStats
+
+// 3 Core Problems — 10 User-Witnessable Techniques (K1–K10)
+private val HUD_METHOD_OPTIONS = listOf(
+    "ALL" to "Tổng quan",
+    "K1" to "K1 Paging",
+    "K2" to "K2 Shimmer/Pre",
+    "K3" to "K3 FPS/Anim",
+    "K4" to "K4 WebP",
+    "K5" to "K5 Cache/304",
+    "K6" to "K6 Gate",
+    "K7" to "K7 Search",
+    "K8" to "K8 Bitmap/565",
+    "K9" to "K9 RAM/Trim",
+    "K10" to "K10 Thích ứng",
+)
+
+private data class HudChipData(
+    val text: String,
+    val bg: Color = Color.White,
+    val ink: Color = EditorialColors.InkPrimary,
+)
 
 @Composable
 fun EditorialModeTopBar(
@@ -47,8 +69,12 @@ fun EditorialModeTopBar(
     diagnostics: EngineDiagnostics,
     stats: OptimizationLiveStats,
     hudEnabled: Boolean,
+    demoSlow3g: Boolean = false,
     automatedRun: Boolean,
+    selectedMethod: String = "ALL",
+    onSelectMethod: (String) -> Unit = {},
     onToggleHud: () -> Unit,
+    onToggleDemo3g: () -> Unit = {},
     onOpenLab: () -> Unit,
 ) {
     val (rawBg, rawInk) = modeColors(policy.mode)
@@ -65,7 +91,7 @@ fun EditorialModeTopBar(
 
     Column(Modifier.fillMaxWidth().background(EditorialColors.PaperWhite)) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 9.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
@@ -75,14 +101,14 @@ fun EditorialModeTopBar(
                         text = "Adaptive",
                         fontFamily = FontFamily.Serif,
                         fontWeight = FontWeight.ExtraBold,
-                        fontSize = 20.sp,
+                        fontSize = 19.sp,
                         color = EditorialColors.VnBurgundy,
                     )
                     Text(
                         text = "News",
                         fontFamily = FontFamily.Serif,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 20.sp,
+                        fontSize = 19.sp,
                         color = EditorialColors.InkPrimary,
                     )
                 }
@@ -96,7 +122,7 @@ fun EditorialModeTopBar(
             }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
             ) {
                 Surface(
                     shape = RoundedCornerShape(999.dp),
@@ -105,25 +131,38 @@ fun EditorialModeTopBar(
                     modifier = Modifier.clickable(onClick = onOpenLab),
                 ) {
                     Text(
-                        text = "${variant.name} · ${policy.mode.name}",
+                        text = "${variant.name}·${policy.mode.name.take(4)}",
                         color = badgeInk,
-                        fontSize = 11.sp,
+                        fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                     )
                 }
                 if (!automatedRun) {
+                    Surface(
+                        shape = RoundedCornerShape(999.dp),
+                        color = if (demoSlow3g) EditorialColors.EcoOrange else EditorialColors.NeutralBadgeBg,
+                        modifier = Modifier.clickable(onClick = onToggleDemo3g),
+                    ) {
+                        Text(
+                            text = if (demoSlow3g) "3G: BẬT" else "3G: TẮT",
+                            color = if (demoSlow3g) Color.White else EditorialColors.InkSecondary,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                        )
+                    }
                     Surface(
                         shape = RoundedCornerShape(999.dp),
                         color = if (hudEnabled) EditorialColors.VnBurgundy else EditorialColors.NeutralBadgeBg,
                         modifier = Modifier.clickable(onClick = onToggleHud),
                     ) {
                         Text(
-                            text = if (hudEnabled) "HUD: BẬT" else "HUD: TẮT",
+                            text = if (hudEnabled) "HUD" else "HUD Tắt",
                             color = if (hudEnabled) Color.White else EditorialColors.InkSecondary,
-                            fontSize = 11.sp,
+                            fontSize = 10.sp,
                             fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                         )
                     }
                 }
@@ -136,6 +175,9 @@ fun EditorialModeTopBar(
                 policy = policy,
                 diagnostics = diagnostics,
                 stats = stats,
+                demoSlow3g = demoSlow3g,
+                selectedMethod = selectedMethod,
+                onSelectMethod = onSelectMethod,
                 onOpenLab = onOpenLab,
             )
         }
@@ -149,6 +191,9 @@ private fun LiveTelemetryStrip(
     policy: Policy,
     diagnostics: EngineDiagnostics,
     stats: OptimizationLiveStats,
+    demoSlow3g: Boolean,
+    selectedMethod: String,
+    onSelectMethod: (String) -> Unit,
     onOpenLab: () -> Unit,
 ) {
     val (stripBg, accentInk) = modeColors(policy.mode)
@@ -156,69 +201,67 @@ private fun LiveTelemetryStrip(
         Modifier
             .fillMaxWidth()
             .background(stripBg.copy(alpha = 0.72f))
-            .clickable(onClick = onOpenLab)
-            .padding(vertical = 6.dp)
+            .padding(vertical = 5.dp),
+        verticalArrangement = Arrangement.spacedBy(5.dp),
     ) {
+        // Row 1: Compact K1–K10 selector
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .horizontalScroll(rememberScrollState())
                 .padding(horizontal = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            HUD_METHOD_OPTIONS.forEach { (code, label) ->
+                val isSelected = selectedMethod == code
+                Surface(
+                    shape = RoundedCornerShape(999.dp),
+                    color = if (isSelected) EditorialColors.VnBurgundy else Color.White.copy(alpha = 0.92f),
+                    border = BorderStroke(
+                        0.75.dp,
+                        if (isSelected) EditorialColors.VnBurgundy else EditorialColors.Hairline,
+                    ),
+                    modifier = Modifier.clickable { onSelectMethod(code) },
+                ) {
+                    Text(
+                        text = label,
+                        color = if (isSelected) Color.White else EditorialColors.InkSecondary,
+                        fontSize = 10.sp,
+                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                    )
+                }
+            }
+        }
+
+        // Row 2: Minimal report-ready metrics for selected technique
+        val chips = buildMethodHudChips(selectedMethod, variant, policy, diagnostics, stats, demoSlow3g, accentInk)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
+                .clickable(onClick = onOpenLab)
+                .padding(horizontal = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (!policy.allowNetwork) {
-                HudPill("OFFLINE", EditorialColors.BaselineRed, Color.White)
+            chips.forEach { chip ->
+                HudPill(text = chip.text, bg = chip.bg, ink = chip.ink)
             }
-            diagnostics.networkConstraints.filter { !it.startsWith("OFFLINE") }.forEach { tag ->
-                HudPill(tag.substringBefore(" "), EditorialColors.EcoOrange, Color.White)
-            }
-            HudPill(
-                text = "D10 Ảnh ${policy.imageWidth}px·WebP",
-                bg = Color.White,
-                ink = accentInk,
-            )
-            val cacheBudget = if (policy.memoryCacheBytes > 0) "${policy.memoryCacheBytes / (1024 * 1024)}MB" else "Mặc định"
-            val memHitText = stats.memoryCacheHitPct?.let { " · Hit $it%" } ?: ""
-            HudPill(
-                text = "U4 RAM Cache $cacheBudget$memHitText",
-                bg = Color.White,
-                ink = EditorialColors.InkPrimary,
-            )
-            val feedMode = if (variant == Variant.V1) "Eager (${stats.loadedItemsCount})" else "Paging ${policy.pageSize} (${stats.loadedItemsCount})"
-            HudPill(
-                text = "D1 $feedMode",
-                bg = Color.White,
-                ink = EditorialColors.InkPrimary,
-            )
-            HudPill(
-                text = "D4 Net ${formatBytes(stats.networkBodyBytes)} · 304:${stats.http304Count}",
-                bg = Color.White,
-                ink = EditorialColors.InkPrimary,
-            )
-            val limitLabel = if (policy.optimized) "${policy.maxConcurrentRequests}" else "∞"
-            HudPill(
-                text = "D6/D7 Prefetch ${policy.prefetchCount} · Req ${stats.activeRequests}/$limitLabel",
-                bg = Color.White,
-                ink = EditorialColors.InkPrimary,
-            )
-            HudPill(
-                text = "U5 Anim ${policy.animationLevel.name}",
-                bg = Color.White,
-                ink = EditorialColors.InkPrimary,
-            )
         }
 
-        // Inline A2 Hysteresis / Cooldown progress notice whenever V3 is holding/transitioning
         if (variant == Variant.V3 && (diagnostics.pendingMode != null || diagnostics.recoveryBlockedReason != null)) {
-            Spacer(Modifier.height(4.dp))
             Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(onClick = onOpenLab)
+                    .padding(horizontal = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(
-                    text = "A2: ${diagnostics.lastDecisionSummary}",
+                    text = "K10: ${diagnostics.lastDecisionSummary}",
                     style = MaterialTheme.typography.labelSmall,
                     color = accentInk,
                     fontWeight = FontWeight.SemiBold,
@@ -237,6 +280,116 @@ private fun LiveTelemetryStrip(
                     )
                 }
             }
+        }
+    }
+}
+
+private fun buildMethodHudChips(
+    code: String,
+    variant: Variant,
+    policy: Policy,
+    diagnostics: EngineDiagnostics,
+    stats: OptimizationLiveStats,
+    demoSlow3g: Boolean,
+    accentInk: Color,
+): List<HudChipData> {
+    val opt = policy.optimized
+    val isV3 = variant == Variant.V3
+    val onChip = HudChipData("BẬT", EditorialColors.PerformanceGreen, Color.White)
+    val offChip = HudChipData("TẮT", EditorialColors.BaselineRed, Color.White)
+    val adaptiveChip = HudChipData("THÍCH ỨNG", EditorialColors.BalancedBlue, Color.White)
+    val bmpMode = when {
+        !opt -> "ARGB_8888 (4B/px)"
+        policy.mode == Mode.ECO -> "RGB_565 (2B/px)"
+        else -> "HARDWARE"
+    }
+
+    return when (code) {
+        "K1" -> listOf(
+            if (isV3) adaptiveChip else if (opt) onChip else offChip,
+            HudChipData(if (opt) "Paging ${policy.pageSize}/trang" else "Eager 100/lần", Color.White, accentInk),
+            HudChipData("Trong RAM: ${stats.loadedItemsCount} bài"),
+            HudChipData("Trang gọi: ${stats.pagesFetched}"),
+        )
+        "K2" -> listOf(
+            if (!opt) offChip else if (isV3) adaptiveChip else onChip,
+            HudChipData(if (opt && policy.animationLevel != AnimationLevel.OFF) "Shimmer: BẬT" else "Shimmer: TẮT", Color.White, accentInk),
+            HudChipData("Prefetch: ${policy.prefetchCount} ảnh (Dùng ${stats.prefetchUsed})"),
+            HudChipData("Hủy: ${stats.prefetchCancelled}"),
+        )
+        "K3" -> {
+            val fpsText = if (stats.totalMeasuredFrames > 0) "${"%.0f".format(stats.frameFps)} FPS" else "Cuộn để đo"
+            val p95Text = if (stats.totalMeasuredFrames > 0) "p95: ${"%.1f".format(stats.frameP95Ms)}ms" else "p95: —"
+            val jankColor = if (stats.frameJankPct > 10.0) EditorialColors.BaselineRed else EditorialColors.PerformanceGreen
+            listOf(
+                if (isV3) adaptiveChip else if (opt) onChip else offChip,
+                HudChipData(fpsText, Color.White, jankColor),
+                HudChipData("$p95Text · Jank ${"%.1f".format(stats.frameJankPct)}%"),
+                HudChipData("Anim: ${policy.animationLevel}"),
+            )
+        }
+        "K4" -> listOf(
+            if (policy.imageWidth < 1080) onChip else if (isV3) adaptiveChip else offChip,
+            HudChipData("${policy.imageWidth}px WebP", Color.White, accentInk),
+            HudChipData("TB: ${formatBytes(stats.avgWebpBytes)}/ảnh"),
+            HudChipData("Tiết kiệm: ${formatBytes(stats.webpBaselineBytesSaved)}"),
+        )
+        "K5" -> listOf(
+            if (opt) onChip else offChip,
+            HudChipData("HTTP Hit: ${stats.httpCacheHitPct?.let { "$it%" } ?: "—"} · 304: ${stats.http304Count}", Color.White, accentInk),
+            HudChipData("Dedup: ${stats.dedupCoalescedCount}/${stats.dedupTotalCalls}"),
+            HudChipData("Net: ${formatBytes(stats.networkBodyBytes)}"),
+        )
+        "K6" -> listOf(
+            if (isV3) adaptiveChip else if (opt) onChip else offChip,
+            HudChipData("Gate: ${stats.activeRequests}/${if (opt) policy.maxConcurrentRequests else "∞"}", Color.White, accentInk),
+            HudChipData("Đỉnh: ${stats.peakActiveRequests} · Chờ max: ${stats.maxQueuedRequests}"),
+            HudChipData("Hủy pre nhường: ${stats.preemptedPrefetches}"),
+        )
+        "K7" -> listOf(
+            if (opt) onChip else offChip,
+            HudChipData(if (opt) "Debounce 300ms" else "0ms (mỗi phím)", Color.White, accentInk),
+            HudChipData("Phím: ${stats.searchKeystrokes} · Gửi: ${stats.searchRequestsSent}"),
+            HudChipData("Lọc thừa: ${stats.searchQueriesFiltered} · Hủy: ${stats.cancelledRequests}"),
+        )
+        "K8" -> listOf(
+            if (opt) (if (policy.mode == Mode.ECO) adaptiveChip else onChip) else offChip,
+            HudChipData(bmpMode, Color.White, accentInk),
+            HudChipData(
+                if (stats.lastDecodedWidth > 0) "Decode: ${stats.lastDecodedWidth}×${stats.lastDecodedHeight}"
+                else if (opt) "Sub-sample khung" else "Size.ORIGINAL"
+            ),
+            HudChipData("Bitmap: ~${stats.lastDecodedBitmapKiB} KB"),
+        )
+        "K9" -> {
+            val budget = if (policy.memoryCacheBytes > 0) "${policy.memoryCacheBytes / (1024 * 1024)}M" else "Def"
+            val deferred = stats.componentInits.values.count { it.mode == ComponentInitMode.DEFERRED }
+            listOf(
+                if (isV3) adaptiveChip else if (opt) onChip else offChip,
+                HudChipData("Heap: ${"%.0f".format(stats.javaHeapUsedMiB)}/${"%.0f".format(stats.javaHeapMaxMiB)}MB · LRU ${formatBytes(stats.memoryCacheUsedBytes)}/$budget", Color.White, accentInk),
+                HudChipData("Evict: ${stats.memoryTrimEvictions} (${formatBytes(stats.memoryBytesReclaimed)})"),
+                HudChipData("Start: ${"%.1f".format(stats.startupInitMs)}ms (Def:$deferred)"),
+            )
+        }
+        "K10" -> listOf(
+            if (isV3) adaptiveChip else offChip,
+            HudChipData("${policy.mode} · ${reasonDisplayVi(policy.reason)}", Color.White, accentInk),
+            HudChipData("Đổi: ${diagnostics.modeSwitches} · Chặn: ${diagnostics.suppressedOscillations} · CD: ${(diagnostics.cooldownRemainingMs + 999L) / 1000L}s"),
+            HudChipData("Sync: ${policy.syncMinutes}p (${stats.workManagerStatus.constraintsLabel})"),
+        )
+        else -> buildList {
+            if (demoSlow3g) add(HudChipData("MẠNG 3G YẾU (800Kbps)", EditorialColors.EcoOrange, Color.White))
+            if (!policy.allowNetwork) add(HudChipData("OFFLINE", EditorialColors.BaselineRed, Color.White))
+            diagnostics.networkConstraints.filter { !it.startsWith("OFFLINE") }.forEach { tag ->
+                add(HudChipData(tag.substringBefore(" "), EditorialColors.EcoOrange, Color.White))
+            }
+            if (stats.totalMeasuredFrames > 0) {
+                add(HudChipData("K3 ${"%.0f".format(stats.frameFps)}FPS · p95 ${"%.0f".format(stats.frameP95Ms)}ms", Color.White, accentInk))
+            }
+            add(HudChipData("K4/K8 ${policy.imageWidth}px · ${if (!opt) "8888" else if (policy.mode == Mode.ECO) "565" else "HW"}"))
+            add(HudChipData("K1 ${if (opt) "Page ${policy.pageSize}" else "Eager"} (${stats.loadedItemsCount})"))
+            add(HudChipData("K5 Net ${formatBytes(stats.networkBodyBytes)} · 304:${stats.http304Count}"))
+            add(HudChipData("K9 Heap ${"%.0f".format(stats.javaHeapUsedMiB)}MB · Evict:${stats.memoryTrimEvictions}"))
         }
     }
 }
@@ -271,10 +424,16 @@ fun ImageMetricsBadge(
         "NETWORK" -> "NET"
         else -> ""
     }
+    val bmpShort = when (info?.bitmapConfig) {
+        "RGB_565" -> "565"
+        "HARDWARE" -> "HW"
+        else -> "8888"
+    }
     val sizePart = if (info != null && info.bytes > 0) "·${formatBytes(info.bytes)}" else ""
     val savePart = if (!compact && info != null && info.savingsPctVs1080 > 0) " (-${info.savingsPctVs1080}%)" else ""
     val decPart = if (info != null && info.decodedWidth > 0) {
-        if (compact) "\ndec ${info.decodedWidth}×${info.decodedHeight}" else " · dec ${info.decodedWidth}×${info.decodedHeight} (~${info.estimatedBitmapKiB}KB RAM)"
+        if (compact) "\n$bmpShort ${info.decodedWidth}×${info.decodedHeight}"
+        else " · $bmpShort ${info.decodedWidth}×${info.decodedHeight} (~${info.estimatedBitmapKiB}KB RAM)"
     } else ""
     val preTag = if (info?.fromPrefetch == true) "·PRE" else ""
     val text = "${requestedWidth}px$sizePart$savePart${if (srcTag.isNotEmpty()) "·$srcTag" else ""}$preTag$decPart"
@@ -282,7 +441,7 @@ fun ImageMetricsBadge(
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(4.dp))
-            .background(Color.Black.copy(alpha = 0.72f))
+            .background(Color.Black.copy(alpha = 0.74f))
             .padding(horizontal = 5.dp, vertical = 2.dp),
     ) {
         Text(
@@ -309,8 +468,8 @@ fun SearchDiagnosticsBanner(
     ) {
         Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(
-                text = if (active) "D3 & D8 BẬT: Debounce 300ms + Distinct + Hủy truy vấn cũ"
-                else "D3 TẮT (V1 Baseline): Gửi request ngay mỗi ký tự gõ (0ms debounce)",
+                text = if (active) "K7 BẬT: Debounce 300ms + Distinct + Hủy truy vấn cũ"
+                else "K7 TẮT (V1 Baseline): Gửi request ngay mỗi ký tự gõ (0ms debounce)",
                 style = MaterialTheme.typography.labelMedium,
                 color = if (active) EditorialColors.PerformanceGreen else EditorialColors.BaselineRed,
             )
@@ -342,7 +501,7 @@ fun SavedDiagnosticsBanner(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "D2 Room Composite Index (publishedAt, id)",
+                    text = "Room Offline Storage · Composite Index (publishedAt, id)",
                     style = MaterialTheme.typography.labelMedium,
                     color = EditorialColors.BalancedBlue,
                 )
@@ -356,13 +515,6 @@ fun SavedDiagnosticsBanner(
                 text = "Bài đã lưu: $savedCount  ·  Truy vấn gần nhất: ${"%.2f".format(stats.roomLastQueryMs)} ms",
                 style = MaterialTheme.typography.labelSmall,
                 color = EditorialColors.InkPrimary,
-            )
-            Text(
-                text = "EXPLAIN: ${stats.roomQueryPlan}",
-                style = MaterialTheme.typography.labelSmall,
-                color = EditorialColors.InkSecondary,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
             )
         }
     }

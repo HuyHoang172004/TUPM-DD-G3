@@ -1,5 +1,6 @@
 """Read-only Adaptive News API for the generated dataset."""
 
+import asyncio
 import base64
 import binascii
 import hashlib
@@ -14,7 +15,7 @@ from typing import Annotated
 from fastapi import FastAPI, HTTPException, Query, Request, Response
 from fastapi import Path as RoutePath
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .generate import BACKEND, WIDTHS
@@ -55,12 +56,29 @@ def matches_etag(request, etag):
     return False
 
 
+def is_demo_3g(request: Request) -> bool:
+    return (request.headers.get("x-demo-throttle") or "").strip().lower() == "3g"
+
+
+async def paced_bytes(data: bytes, chunk_size: int = 8192, bytes_per_sec: float = 100_000.0):
+    """Stream payload at ~800 Kbps (100 KB/s) for manual 3G demo visibility."""
+    await asyncio.sleep(0.22)
+    for offset in range(0, len(data), chunk_size):
+        chunk = data[offset:offset + chunk_size]
+        yield chunk
+        if offset + chunk_size < len(data):
+            await asyncio.sleep(len(chunk) / bytes_per_sec)
+
+
 def cached_json(request, payload):
     response = JSONResponse(payload)
     etag = '"' + hashlib.sha256(response.body).hexdigest() + '"'
     headers = {"Cache-Control": ARTICLE_CACHE, "ETag": etag}
     if matches_etag(request, etag):
         return Response(status_code=304, headers=headers)
+    if is_demo_3g(request):
+        headers["Content-Length"] = str(len(response.body))
+        return StreamingResponse(paced_bytes(response.body), media_type="application/json", headers=headers)
     response.headers.update(headers)
     return response
 
@@ -156,7 +174,7 @@ def create_app(dataset_dir=None):
         return cached_json(request, dict(row))
 
     @application.get("/v1/images/{id}")
-    def image(
+    async def image(
         request: Request, id: Annotated[int, RoutePath(ge=1, le=MAX_ID)], width: int = 360
     ):
         if width not in WIDTHS:
@@ -181,8 +199,14 @@ def create_app(dataset_dir=None):
             "X-Image-Baseline-Bytes": str(baseline_bytes),
         }
         if matches_etag(request, etag):
+            if is_demo_3g(request):
+                await asyncio.sleep(0.12)
             return Response(status_code=304, headers=headers)
         path = directory / "images" / str(width) / f"{id}.webp"
+        if is_demo_3g(request):
+            raw = path.read_bytes()
+            headers["Content-Length"] = str(len(raw))
+            return StreamingResponse(paced_bytes(raw), media_type="image/webp", headers=headers)
         return FileResponse(path, media_type="image/webp", headers=headers)
 
     return application

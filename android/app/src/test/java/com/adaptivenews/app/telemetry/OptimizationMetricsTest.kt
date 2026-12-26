@@ -51,4 +51,25 @@ class OptimizationMetricsTest {
         assertEquals(83, info.savingsPctVs1080)
         assertEquals(240, info.decodedWidth)
     }
+
+    @Test
+    fun rgb565HalvesEstimatedBitmapRamAndTracksMemoryTrimAndFrames() {
+        val store = OptimizationMetricsStore(initialEnabled = true)
+        store.onImageRendered(
+            articleId = 2L, requestedWidth = 360, decodedWidth = 320, decodedHeight = 200,
+            dataSource = "NETWORK", cacheUsedBytes = 2_000_000L, cacheMaxBytes = 16_000_000L,
+            bitmapConfig = "RGB_565",
+        )
+        // 320 * 200 * 2 bytes / 1024 = 125 KiB (half of ARGB_8888's 250 KiB)
+        assertEquals(125L, store.stats.value.lastDecodedBitmapKiB)
+        assertEquals("RGB_565", store.stats.value.lastBitmapConfig)
+
+        store.onMemoryTrimEviction(1_500_000L)
+        store.onFrameMetrics(fps = 58.5, p95Ms = 14.2, jankPct = 2.5, totalFrames = 40L)
+        val s = store.stats.value
+        assertEquals(1L, s.memoryTrimEvictions)
+        assertEquals(1_500_000L, s.memoryBytesReclaimed)
+        assertEquals(58.5, s.frameFps, 0.01)
+        assertEquals(40L, s.totalMeasuredFrames)
+    }
 }

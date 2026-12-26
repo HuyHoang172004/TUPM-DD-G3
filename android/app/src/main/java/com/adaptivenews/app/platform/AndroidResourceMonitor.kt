@@ -54,6 +54,10 @@ class AndroidResourceMonitor(
     private val batteryReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) { sampleAsync() }
     }
+    private val powerSaveReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) { sampleAsync() }
+    }
+    private var thermalListener: Any? = null
 
     fun start() {
         if (job != null) return
@@ -64,6 +68,15 @@ class AndroidResourceMonitor(
                     networkCallback
                 )
                 appContext.registerReceiver(batteryReceiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+                appContext.registerReceiver(
+                    powerSaveReceiver,
+                    IntentFilter(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED)
+                )
+                if (Build.VERSION.SDK_INT >= 29) {
+                    val listener = PowerManager.OnThermalStatusChangedListener { sampleAsync() }
+                    power.addThermalStatusListener(appContext.mainExecutor, listener)
+                    thermalListener = listener
+                }
                 registered = true
             }
         }
@@ -81,6 +94,13 @@ class AndroidResourceMonitor(
         if (registered) {
             runCatching { connectivity.unregisterNetworkCallback(networkCallback) }
             runCatching { appContext.unregisterReceiver(batteryReceiver) }
+            runCatching { appContext.unregisterReceiver(powerSaveReceiver) }
+            if (Build.VERSION.SDK_INT >= 29) {
+                (thermalListener as? PowerManager.OnThermalStatusChangedListener)?.let {
+                    runCatching { power.removeThermalStatusListener(it) }
+                }
+                thermalListener = null
+            }
             registered = false
         }
     }

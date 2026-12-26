@@ -12,6 +12,7 @@ import com.adaptivenews.app.BuildConfig
 import com.adaptivenews.app.adaptive.PolicyController
 import com.adaptivenews.app.core.contract.Variant
 import com.adaptivenews.app.platform.AndroidResourceMonitor
+import com.adaptivenews.app.platform.FrameMetricsTracker
 import com.adaptivenews.app.telemetry.ComponentInitMode
 import com.adaptivenews.app.telemetry.Telemetry
 import kotlinx.coroutines.CoroutineScope
@@ -28,6 +29,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var telemetry: Telemetry
     private lateinit var controller: PolicyController
     private lateinit var viewModel: AppViewModel
+    private var frameTracker: FrameMetricsTracker? = null
     private var runIdentity: Map<String, Any?> = emptyMap()
     private val exportLauncher = registerForActivityResult(ActivityResultContracts.CreateDocument("application/x-ndjson")) { uri ->
         if (uri != null) lifecycleScope.launch { telemetry.export(uri) }
@@ -87,6 +89,9 @@ class MainActivity : ComponentActivity() {
                 AppViewModel(newsData, controller, telemetry, variant, automatedRun) as T
         }
         viewModel = ViewModelProvider(this, factory)[AppViewModel::class.java]
+        if (!automatedRun) {
+            frameTracker = FrameMetricsTracker(window, newsData.metrics)
+        }
         telemetry.record("run_start", attrs = runIdentity + mapOf(
             "status" to "started",
             "dataset" to "backend",
@@ -129,9 +134,16 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    override fun onStart() { super.onStart(); controller.setForeground(true); monitor.start() }
-    override fun onStop() { controller.setForeground(false); monitor.stop(); super.onStop() }
-    override fun onTrimMemory(level: Int) { super.onTrimMemory(level); if (::monitor.isInitialized) monitor.onTrimMemory(level) }
+    override fun onStart() { super.onStart(); controller.setForeground(true); monitor.start(); frameTracker?.start() }
+    override fun onStop() { frameTracker?.stop(); controller.setForeground(false); monitor.stop(); super.onStop() }
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (::monitor.isInitialized) monitor.onTrimMemory(level)
+        if (::viewModel.isInitialized && viewModel.variant != Variant.V1) {
+            ImageLoaderHolder.trimMemory(level, viewModel.metrics)
+            viewModel.sampleHeapStats()
+        }
+    }
     override fun onDestroy() {
         telemetry.record("run_end", attrs = runIdentity + mapOf(
             "status" to "finished", "ended_utc" to Instant.now().toString()))

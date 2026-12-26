@@ -1,5 +1,7 @@
 package com.adaptivenews.app.ui
 
+import android.content.ComponentCallbacks2
+import android.os.Debug
 import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -8,6 +10,7 @@ import androidx.paging.cachedIn
 import com.adaptivenews.app.adaptive.PolicyController
 import com.adaptivenews.app.core.contract.ArticleDetail
 import com.adaptivenews.app.core.contract.ArticleSummary
+import com.adaptivenews.app.core.contract.Mode
 import com.adaptivenews.app.core.contract.NewsRepository
 import com.adaptivenews.app.core.contract.Variant
 import com.adaptivenews.app.data.NewsData
@@ -44,6 +47,10 @@ class AppViewModel(
     val selectedCategory: StateFlow<String?> = mutableSelectedCategory.asStateFlow()
     private val mutableHudEnabled = MutableStateFlow(!automatedRun)
     val hudEnabled: StateFlow<Boolean> = mutableHudEnabled.asStateFlow()
+    private val mutableSelectedHudMethod = MutableStateFlow("ALL")
+    val selectedHudMethod: StateFlow<String> = mutableSelectedHudMethod.asStateFlow()
+    private val mutableDemoSlow3g = MutableStateFlow(false)
+    val demoSlow3g: StateFlow<Boolean> = mutableDemoSlow3g.asStateFlow()
     private val mutableProbeBusy = MutableStateFlow<String?>(null)
     val probeBusy: StateFlow<String?> = mutableProbeBusy.asStateFlow()
     private val mutableProbeMessage = MutableStateFlow<String?>(null)
@@ -80,8 +87,52 @@ class AppViewModel(
         viewModelScope.launch { repository.saved().collect { mutableSaved.value = it } }
         if (variant == Variant.V1) refresh("")
         if (!automatedRun) {
+            sampleHeapStats()
             viewModelScope.launch { newsData.refreshDatasetMeta() }
+            // K9 proactive eviction: automatically trim image cache when V3 enters ECO due to memory_critical
+            viewModelScope.launch {
+                controller.policy.collect { p ->
+                    sampleHeapStats()
+                    if (variant == Variant.V3 && p.mode == Mode.ECO && p.reason == "memory_critical") {
+                        @Suppress("DEPRECATION")
+                        ImageLoaderHolder.trimMemory(ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL, metrics)
+                        sampleHeapStats()
+                    }
+                }
+            }
+        } else {
+            newsData.demoSlow3gEnabled = false
         }
+    }
+
+    fun toggleDemoSlow3g() {
+        if (automatedRun) return
+        val next = !mutableDemoSlow3g.value
+        mutableDemoSlow3g.value = next
+        newsData.demoSlow3gEnabled = next
+    }
+
+    fun sampleHeapStats() {
+        if (automatedRun) return
+        val rt = Runtime.getRuntime()
+        val usedMiB = (rt.totalMemory() - rt.freeMemory()) / (1024.0 * 1024.0)
+        val maxMiB = rt.maxMemory() / (1024.0 * 1024.0)
+        val nativeMiB = Debug.getNativeHeapAllocatedSize() / (1024.0 * 1024.0)
+        metrics.onHeapSample(usedMiB, maxMiB, nativeMiB)
+        val (usedCache, maxCache) = ImageLoaderHolder.cacheStats()
+        if (maxCache > 0L) metrics.onMemoryCacheStats(usedCache, maxCache)
+    }
+
+    fun triggerMemoryTrimDemo() {
+        if (variant == Variant.V1) {
+            mutableProbeMessage.value = "K9 (V1 Baseline): Tắt thu hồi cache chủ động khi áp lực RAM — bộ nhớ ảnh không được giải phóng."
+            sampleHeapStats()
+            return
+        }
+        @Suppress("DEPRECATION")
+        val reclaimed = ImageLoaderHolder.trimMemory(ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW, metrics)
+        sampleHeapStats()
+        mutableProbeMessage.value = "K9 onTrimMemory: Đã thu hồi chủ động ${formatBytes(reclaimed)} từ RAM Cache ảnh để bảo vệ tiến trình khỏi LMK."
     }
 
     fun toggleHud() {
@@ -93,6 +144,10 @@ class AppViewModel(
 
     fun selectCategory(category: String?) {
         mutableSelectedCategory.value = category
+    }
+
+    fun selectHudMethod(code: String) {
+        mutableSelectedHudMethod.value = code
     }
 
     fun navigate(target: AppScreen) {
@@ -110,8 +165,7 @@ class AppViewModel(
         }
         if (target == AppScreen.LAB && !automatedRun) {
             viewModelScope.launch {
-                val (used, max) = ImageLoaderHolder.cacheStats()
-                metrics.onMemoryCacheStats(used, max)
+                sampleHeapStats()
                 if (metrics.stats.value.datasetMeta == null) newsData.refreshDatasetMeta()
             }
         }

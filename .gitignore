@@ -1,5 +1,6 @@
 # Local Android tools, virtual devices and runtime logs
 /.lab/
+/android/.kotlin/
 __pycache__/
 *.py[cod]
 *.keystore

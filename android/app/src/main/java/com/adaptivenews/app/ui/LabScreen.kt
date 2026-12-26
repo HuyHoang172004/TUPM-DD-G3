@@ -55,36 +55,37 @@ import com.adaptivenews.app.core.contract.Thermal
 import com.adaptivenews.app.core.contract.Variant
 import com.adaptivenews.app.telemetry.ComponentInitMode
 import com.adaptivenews.app.telemetry.OptimizationLiveStats
-import java.util.Locale
 import kotlin.math.roundToInt
 
-private enum class MethodGroupFilter(val label: String) {
-    ALL("Tất cả (18)"),
-    UI("UI (6)"),
-    DATA("Data & Mạng (10)"),
-    ADAPTIVE("Adaptive (2)"),
-    DIFF("Khác V1"),
+private enum class ProblemFilter(val label: String) {
+    ALL("Tất cả (10)"),
+    SMOOTH("1. Mượt & Tải (K1–K3)"),
+    NETWORK("2. Mạng 4G (K4–K7)"),
+    RESOURCE("3. RAM & Pin (K8–K10)"),
 }
 
 private enum class MethodStatus(val label: String, val bg: Color, val ink: Color) {
     ACTIVE("BẬT", EditorialColors.PerformanceSoft, EditorialColors.PerformanceGreen),
     ADAPTIVE("THÍCH ỨNG", EditorialColors.BalancedSoft, EditorialColors.BalancedBlue),
     LIMITED("GIỚI HẠN", EditorialColors.WarningSoft, EditorialColors.WarningAmber),
-    FIXED("CỐ ĐỊNH", EditorialColors.NeutralBadgeBg, EditorialColors.NeutralBadgeInk),
     OFF("TẮT", EditorialColors.BaselineSoft, EditorialColors.BaselineRed),
 }
 
-private data class MethodCardModel(
+private data class ProbeAction(
     val id: String,
-    val group: MethodGroupFilter,
+    val label: String,
+    val onClick: () -> Unit,
+)
+
+private data class TechniqueCardModel(
+    val id: String,
+    val problem: ProblemFilter,
     val name: String,
     val status: MethodStatus,
-    val differsFromV1: Boolean,
-    val configVsBaseline: String,
+    val configVsV1: String,
     val liveMetric: String,
-    val probeLabel: String? = null,
     val probeResult: String? = null,
-    val onProbe: (() -> Unit)? = null,
+    val probes: List<ProbeAction> = emptyList(),
 )
 
 @Composable
@@ -104,10 +105,11 @@ fun LabScreen(
     val sequenceRunning by viewModel.controller.sequenceRunning.collectAsState()
     val stats by viewModel.metrics.stats.collectAsState()
     val hudEnabled by viewModel.hudEnabled.collectAsState()
+    val demoSlow3g by viewModel.demoSlow3g.collectAsState()
     val probeBusy by viewModel.probeBusy.collectAsState()
     val probeMessage by viewModel.probeMessage.collectAsState()
 
-    var filter by remember { mutableStateOf(MethodGroupFilter.ALL) }
+    var filter by remember { mutableStateOf(ProblemFilter.ALL) }
     var showFineControls by remember { mutableStateOf(false) }
 
     Column(
@@ -130,7 +132,7 @@ fun LabScreen(
             onVariantSelected = onVariantSelected,
         )
 
-        // Section 2: Context Simulator & A1/A2 Visualizer
+        // Section 2: Context Simulator & K10 Hysteresis Visualizer
         ContextAndHysteresisCard(
             variant = viewModel.variant,
             policy = policy,
@@ -148,12 +150,9 @@ fun LabScreen(
                 val mod = simulatedSnapshot(MemoryPressure.MODERATE, LinkQuality.FAST)
                 viewModel.controller.runSimulatedSequence(
                     listOf(
-                        5_000L to mod,
-                        5_000L to base,
-                        5_000L to mod,
-                        5_000L to base,
-                        5_000L to mod,
-                        5_000L to base,
+                        5_000L to mod, 5_000L to base,
+                        5_000L to mod, 5_000L to base,
+                        5_000L to mod, 5_000L to base,
                     )
                 )
             },
@@ -162,36 +161,28 @@ fun LabScreen(
                 val critical = simulatedSnapshot(MemoryPressure.CRITICAL, LinkQuality.FAST)
                 viewModel.controller.runSimulatedSequence(
                     listOf(
-                        5_000L to normal,
-                        5_000L to normal,
-                        5_000L to normal,
+                        5_000L to normal, 5_000L to normal, 5_000L to normal,
                         5_000L to critical,
-                        5_000L to normal,
-                        5_000L to normal,
-                        25_000L to normal,
+                        5_000L to normal, 5_000L to normal, 25_000L to normal,
                     )
                 )
             },
             onClearInjection = viewModel.controller::clearInjection,
         )
 
-        // Section 3: Complete 18-Method Live Matrix (U1-U6, D1-D10, A1-A2)
-        val allMethods = build18Methods(
+        // Section 3: 3 Core Problems — 10 User-Witnessable Techniques (K1–K10)
+        val allTechniques = build10Techniques(
             variant = viewModel.variant,
             policy = policy,
             diagnostics = diagnostics,
             stats = stats,
             viewModel = viewModel,
         )
-        val filtered = when (filter) {
-            MethodGroupFilter.ALL -> allMethods
-            MethodGroupFilter.DIFF -> allMethods.filter { it.differsFromV1 }
-            else -> allMethods.filter { it.group == filter }
-        }
+        val filtered = if (filter == ProblemFilter.ALL) allTechniques else allTechniques.filter { it.problem == filter }
 
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
-                text = "Ma trận 18 phương pháp tối ưu (Live)",
+                text = "3 Vấn đề cốt lõi — 10 Kỹ thuật tối ưu (K1–K10)",
                 style = MaterialTheme.typography.titleLarge,
             )
             if (probeMessage != null) {
@@ -212,7 +203,7 @@ fun LabScreen(
                 modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                MethodGroupFilter.entries.forEach { tab ->
+                ProblemFilter.entries.forEach { tab ->
                     val selected = filter == tab
                     Surface(
                         shape = RoundedCornerShape(999.dp),
@@ -230,8 +221,8 @@ fun LabScreen(
                     }
                 }
             }
-            filtered.forEach { method ->
-                MethodCard(method = method, busyId = probeBusy)
+            filtered.forEach { technique ->
+                TechniqueCard(technique = technique, busyId = probeBusy)
             }
         }
 
@@ -240,8 +231,10 @@ fun LabScreen(
 
         LabActionsCard(
             hudEnabled = hudEnabled,
+            demoSlow3g = demoSlow3g,
             automatedRun = viewModel.automatedRun,
             onToggleHud = viewModel::toggleHud,
+            onToggleDemo3g = viewModel::toggleDemoSlow3g,
             onExport = onExport,
             onResetImageCache = onResetImageCache,
             onResetAllData = onResetAllData,
@@ -289,12 +282,12 @@ private fun VariantAndModeCard(
                     ) {
                         Text(
                             text = when (v) {
-                                Variant.V1 -> "V1\nGốc"
-                                Variant.V2 -> "V2\nTĩnh"
+                                Variant.V1 -> "V1\nGốc (0/10)"
+                                Variant.V2 -> "V2\nTĩnh (9/10)"
                                 Variant.V3 -> "V3\nThích ứng"
                             },
-                            fontSize = 12.sp,
-                            lineHeight = 15.sp,
+                            fontSize = 11.sp,
+                            lineHeight = 14.sp,
                         )
                     }
                 }
@@ -319,9 +312,14 @@ private fun VariantAndModeCard(
                         color = EditorialColors.InkPrimary,
                     )
                     val cacheLabel = if (policy.memoryCacheBytes > 0) "${policy.memoryCacheBytes / (1024 * 1024)} MiB" else "Mặc định"
-                    val reqLabel = if (policy.optimized) "${policy.maxConcurrentRequests}" else "Mặc định (∞)"
+                    val bmpLabel = when {
+                        !policy.optimized -> "ARGB_8888"
+                        policy.mode == Mode.ECO -> "RGB_565"
+                        else -> "HARDWARE"
+                    }
+                    val reqLabel = if (policy.optimized) "${policy.maxConcurrentRequests}" else "∞"
                     Text(
-                        text = "Ảnh ${policy.imageWidth}px · Page ${policy.pageSize} · Cache $cacheLabel · Prefetch ${policy.prefetchCount} · Req $reqLabel · Anim ${policy.animationLevel} · Sync ${policy.syncMinutes}p · Mạng ${if (policy.allowNetwork) "BẬT" else "TẮT"}",
+                        text = "Ảnh ${policy.imageWidth}px ($bmpLabel) · Page ${policy.pageSize} · Cache $cacheLabel · Pre ${policy.prefetchCount} · Gate $reqLabel · Anim ${policy.animationLevel} · Sync ${policy.syncMinutes}p",
                         style = MaterialTheme.typography.labelSmall,
                         color = EditorialColors.InkSecondary,
                     )
@@ -333,7 +331,6 @@ private fun VariantAndModeCard(
                 }
             }
 
-            // Live Diff highlight when mode/policy just transitioned
             val diffs = remember(policy, previousPolicy) { policyDiffs(previousPolicy, policy) }
             if (diffs.isNotEmpty()) {
                 Surface(
@@ -393,7 +390,7 @@ private fun ContextAndHysteresisCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("2. Mô phỏng ngữ cảnh (A1) & Hysteresis (A2)", style = MaterialTheme.typography.titleMedium)
+                Text("2. Ngữ cảnh & Chống dao động (K10)", style = MaterialTheme.typography.titleMedium)
                 Text(
                     text = if (showFineControls) "Ẩn tùy chỉnh ▲" else "Tùy chỉnh chi tiết ▼",
                     style = MaterialTheme.typography.labelMedium,
@@ -403,12 +400,9 @@ private fun ContextAndHysteresisCard(
             }
 
             if (variant != Variant.V3) {
-                Surface(
-                    shape = RoundedCornerShape(8.dp),
-                    color = EditorialColors.NeutralBadgeBg,
-                ) {
+                Surface(shape = RoundedCornerShape(8.dp), color = EditorialColors.NeutralBadgeBg) {
                     Text(
-                        text = "Bạn đang ở ${variant.name}: A1 & A2 đang TẮT. Tiêm ngữ cảnh sẽ không đổi cấu hình tối ưu (chỉ tuân thủ Offline an toàn) — hãy chuyển sang V3 để thấy tự động chuyển đổi!",
+                        text = "Bạn đang ở ${variant.name}: K10 đang TẮT. Bật Battery Saver thật hay tiêm ngữ cảnh sẽ không đổi cấu hình — hãy chuyển sang V3 để thấy tự động chuyển đổi!",
                         style = MaterialTheme.typography.labelSmall,
                         color = EditorialColors.InkSecondary,
                         modifier = Modifier.fillMaxWidth().padding(9.dp),
@@ -416,25 +410,17 @@ private fun ContextAndHysteresisCard(
                 }
             }
 
-            // 1-tap scenario presets covering every rule in AdaptiveEngine
             Row(
                 Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                PresetChip("Normal (Perf)") {
-                    onInject(simulatedSnapshot(MemoryPressure.NORMAL, LinkQuality.FAST, battery = 80))
-                }
-                PresetChip("RAM Moderate") {
-                    onInject(simulatedSnapshot(MemoryPressure.MODERATE, LinkQuality.FAST, battery = 80))
-                }
+                PresetChip("Normal (Perf)") { onInject(simulatedSnapshot(MemoryPressure.NORMAL, LinkQuality.FAST, battery = 80)) }
+                PresetChip("RAM Moderate") { onInject(simulatedSnapshot(MemoryPressure.MODERATE, LinkQuality.FAST, battery = 80)) }
                 PresetChip("RAM Critical", highlight = EditorialColors.BaselineRed) {
                     onInject(simulatedSnapshot(MemoryPressure.CRITICAL, LinkQuality.FAST, battery = 80))
                 }
                 PresetChip("Pin 15%", highlight = EditorialColors.EcoOrange) {
                     onInject(simulatedSnapshot(MemoryPressure.NORMAL, LinkQuality.FAST, battery = 15))
-                }
-                PresetChip("Pin 23% (biên)") {
-                    onInject(simulatedSnapshot(MemoryPressure.NORMAL, LinkQuality.FAST, battery = 23))
                 }
                 PresetChip("PowerSave", highlight = EditorialColors.EcoOrange) {
                     onInject(simulatedSnapshot(MemoryPressure.NORMAL, LinkQuality.FAST, powerSave = true))
@@ -457,7 +443,6 @@ private fun ContextAndHysteresisCard(
                 FineContextEditor(current = snapshot, onInject = onInject)
             }
 
-            // A2 Hysteresis & Cooldown Live Visualizer
             val (_, modeInk) = modeColors(policy.mode)
             Surface(
                 shape = RoundedCornerShape(10.dp),
@@ -466,23 +451,10 @@ private fun ContextAndHysteresisCard(
             ) {
                 Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(
-                            text = "Trạng thái A2 Hysteresis & Cooldown",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = EditorialColors.InkPrimary,
-                        )
-                        Text(
-                            text = "Eval: ${"%.3f".format(diagnostics.lastEvalDurationMs)} ms",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = EditorialColors.InkMuted,
-                        )
+                        Text("Bộ lọc Hysteresis & Cooldown 30s", style = MaterialTheme.typography.labelMedium)
+                        Text("Eval: ${"%.3f".format(diagnostics.lastEvalDurationMs)} ms", style = MaterialTheme.typography.labelSmall, color = EditorialColors.InkMuted)
                     }
-                    Text(
-                        text = diagnostics.lastDecisionSummary,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = modeInk,
-                        fontWeight = FontWeight.Medium,
-                    )
+                    Text(diagnostics.lastDecisionSummary, style = MaterialTheme.typography.bodySmall, color = modeInk, fontWeight = FontWeight.Medium)
                     if (variant == Variant.V3) {
                         val sampleProgress = if (diagnostics.requiredSamples > 0) {
                             (diagnostics.consecutiveSamples.toFloat() / diagnostics.requiredSamples.toFloat()).coerceIn(0f, 1f)
@@ -490,9 +462,8 @@ private fun ContextAndHysteresisCard(
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text(
                                 text = if (diagnostics.pendingMode != null)
-                                    "Đếm mẫu xác nhận → ${diagnostics.pendingMode}: ${diagnostics.consecutiveSamples}/${diagnostics.requiredSamples}"
-                                else
-                                    "Đang ổn định tại ${diagnostics.currentMode} (Ứng viên: ${diagnostics.candidateMode})",
+                                    "Xác nhận → ${diagnostics.pendingMode}: ${diagnostics.consecutiveSamples}/${diagnostics.requiredSamples}"
+                                else "Ổn định tại ${diagnostics.currentMode}",
                                 style = MaterialTheme.typography.labelSmall,
                             )
                             Text(
@@ -509,13 +480,11 @@ private fun ContextAndHysteresisCard(
                         )
                         val cooldownSec = (diagnostics.cooldownRemainingMs + 999L) / 1000L
                         val cooldownRatio = 1f - (diagnostics.cooldownRemainingMs.toFloat() / diagnostics.cooldownTotalMs.toFloat()).coerceIn(0f, 1f)
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text(
-                                text = if (cooldownSec > 0) "Cooldown nâng cấp còn: ${cooldownSec}s / 30s" else "Cooldown 30s: Đã sẵn sàng nâng cấp",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = if (cooldownSec > 0) EditorialColors.EcoOrange else EditorialColors.PerformanceGreen,
-                            )
-                        }
+                        Text(
+                            text = if (cooldownSec > 0) "Cooldown nâng cấp còn: ${cooldownSec}s / 30s" else "Cooldown 30s: Sẵn sàng nâng cấp",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (cooldownSec > 0) EditorialColors.EcoOrange else EditorialColors.PerformanceGreen,
+                        )
                         LinearProgressIndicator(
                             progress = { cooldownRatio },
                             modifier = Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(99.dp)),
@@ -523,46 +492,26 @@ private fun ContextAndHysteresisCard(
                             trackColor = Color.White,
                         )
                         if (diagnostics.recoveryBlockedReason != null) {
-                            Text(
-                                text = "Lý do giữ mode: ${diagnostics.recoveryBlockedReason}",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = EditorialColors.BaselineRed,
-                            )
+                            Text("Giữ mode: ${diagnostics.recoveryBlockedReason}", style = MaterialTheme.typography.labelSmall, color = EditorialColors.BaselineRed)
                         }
                     }
 
-                    // Honest simulation steppers & automated demo sequences
                     Row(
                         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        OutlinedButton(
-                            onClick = { onStep(5_000L) },
-                            enabled = !sequenceRunning,
-                        ) { Text("+1 mẫu (+5s)", fontSize = 11.sp) }
-                        OutlinedButton(
-                            onClick = { onStep(30_000L) },
-                            enabled = !sequenceRunning,
-                        ) { Text("+30s cooldown", fontSize = 11.sp) }
-                        OutlinedButton(
-                            onClick = onRunOscillation,
-                            enabled = !sequenceRunning,
-                        ) { Text("Dao động 69–71%", fontSize = 11.sp) }
-                        OutlinedButton(
-                            onClick = onRunS6,
-                            enabled = !sequenceRunning,
-                        ) { Text("Chuỗi S6", fontSize = 11.sp) }
-                        OutlinedButton(
-                            onClick = onClearInjection,
-                            enabled = source == "simulated",
-                        ) { Text("Dùng cảm biến thật", fontSize = 11.sp) }
+                        OutlinedButton(onClick = { onStep(5_000L) }, enabled = !sequenceRunning) { Text("+1 mẫu (+5s)", fontSize = 11.sp) }
+                        OutlinedButton(onClick = { onStep(30_000L) }, enabled = !sequenceRunning) { Text("+30s cooldown", fontSize = 11.sp) }
+                        OutlinedButton(onClick = onRunOscillation, enabled = !sequenceRunning) { Text("Dao động 69–71%", fontSize = 11.sp) }
+                        OutlinedButton(onClick = onRunS6, enabled = !sequenceRunning) { Text("Chuỗi S6", fontSize = 11.sp) }
+                        OutlinedButton(onClick = onClearInjection, enabled = source == "simulated") { Text("Cảm biến thật", fontSize = 11.sp) }
                     }
                 }
             }
 
             if (history.isNotEmpty()) {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("Nhật ký chuyển chế độ gần nhất:", style = MaterialTheme.typography.labelMedium)
+                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("Nhật ký chuyển chế độ:", style = MaterialTheme.typography.labelMedium)
                     history.take(4).forEach { rec ->
                         Text(
                             text = "• ${rec.fromMode} → ${rec.toMode} (${rec.reason}) · ${rec.note}",
@@ -610,28 +559,17 @@ private fun FineContextEditor(
         Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text("RAM Pressure:", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                MemoryPressure.entries.forEach { m ->
-                    SelectableMiniChip(m.name, mem == m) { mem = m; push() }
-                }
+                MemoryPressure.entries.forEach { m -> SelectableMiniChip(m.name, mem == m) { mem = m; push() } }
             }
-            Text("Mức pin: ${battery.roundToInt()}% (≤20% ECO · ≤40% BAL · >25% thoát ECO · >45% lên PERF)", style = MaterialTheme.typography.labelSmall)
-            Slider(
-                value = battery,
-                onValueChange = { battery = it },
-                onValueChangeFinished = { push() },
-                valueRange = 5f..100f,
-            )
-            Text("Nhiệt độ (Thermal):", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
+            Text("Mức pin: ${battery.roundToInt()}%", style = MaterialTheme.typography.labelSmall)
+            Slider(value = battery, onValueChange = { battery = it }, onValueChangeFinished = { push() }, valueRange = 5f..100f)
+            Text("Nhiệt độ:", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Thermal.entries.forEach { t ->
-                    SelectableMiniChip(t.name, thermal == t) { thermal = t; push() }
-                }
+                Thermal.entries.forEach { t -> SelectableMiniChip(t.name, thermal == t) { thermal = t; push() } }
             }
-            Text("Chất lượng mạng (Link):", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
+            Text("Mạng:", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                LinkQuality.entries.forEach { l ->
-                    SelectableMiniChip(l.name, link == l) { link = l; push() }
-                }
+                LinkQuality.entries.forEach { l -> SelectableMiniChip(l.name, link == l) { link = l; push() } }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -639,7 +577,7 @@ private fun FineContextEditor(
                     Switch(checked = powerSave, onCheckedChange = { powerSave = it; push() })
                 }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("Metered (4G):", style = MaterialTheme.typography.labelSmall)
+                    Text("Metered 4G:", style = MaterialTheme.typography.labelSmall)
                     Switch(checked = metered, onCheckedChange = { metered = it; push() })
                 }
             }
@@ -683,7 +621,7 @@ private fun SelectableMiniChip(text: String, selected: Boolean, onClick: () -> U
 }
 
 @Composable
-private fun MethodCard(method: MethodCardModel, busyId: String?) {
+private fun TechniqueCard(technique: TechniqueCardModel, busyId: String?) {
     Card(
         colors = CardDefaults.cardColors(containerColor = Color.White),
         border = BorderStroke(1.dp, EditorialColors.Hairline),
@@ -700,308 +638,219 @@ private fun MethodCard(method: MethodCardModel, busyId: String?) {
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier.weight(1f),
                 ) {
-                    Surface(
-                        shape = RoundedCornerShape(6.dp),
-                        color = EditorialColors.VnBurgundySoft,
-                    ) {
+                    Surface(shape = RoundedCornerShape(6.dp), color = EditorialColors.VnBurgundySoft) {
                         Text(
-                            text = method.id,
+                            text = technique.id,
                             color = EditorialColors.VnBurgundy,
                             fontWeight = FontWeight.Bold,
                             fontSize = 11.sp,
                             modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
                         )
                     }
-                    Text(
-                        text = method.name,
-                        style = MaterialTheme.typography.titleSmall,
-                    )
+                    Text(technique.name, style = MaterialTheme.typography.titleSmall)
                 }
-                Surface(
-                    shape = RoundedCornerShape(999.dp),
-                    color = method.status.bg,
-                ) {
+                Surface(shape = RoundedCornerShape(999.dp), color = technique.status.bg) {
                     Text(
-                        text = method.status.label,
-                        color = method.status.ink,
+                        text = technique.status.label,
+                        color = technique.status.ink,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
                     )
                 }
             }
-            Text(
-                text = method.configVsBaseline,
-                style = MaterialTheme.typography.bodySmall,
-                color = EditorialColors.InkSecondary,
-            )
-            Text(
-                text = "Đo trực tiếp: ${method.liveMetric}",
-                style = MaterialTheme.typography.labelSmall,
-                color = EditorialColors.InkPrimary,
-                fontWeight = FontWeight.Medium,
-            )
-            if (method.probeResult != null) {
-                Surface(
-                    shape = RoundedCornerShape(6.dp),
-                    color = EditorialColors.PerformanceSoft,
-                ) {
+            Text(technique.configVsV1, style = MaterialTheme.typography.bodySmall, color = EditorialColors.InkSecondary)
+            Text("Đo trực tiếp: ${technique.liveMetric}", style = MaterialTheme.typography.labelSmall, color = EditorialColors.InkPrimary, fontWeight = FontWeight.Medium)
+            if (technique.probeResult != null) {
+                Surface(shape = RoundedCornerShape(6.dp), color = EditorialColors.PerformanceSoft) {
                     Text(
-                        text = method.probeResult,
+                        text = technique.probeResult,
                         style = MaterialTheme.typography.labelSmall,
                         color = EditorialColors.PerformanceGreen,
                         modifier = Modifier.fillMaxWidth().padding(8.dp),
                     )
                 }
             }
-            if (method.probeLabel != null && method.onProbe != null) {
-                val running = busyId == method.id
-                OutlinedButton(
-                    onClick = method.onProbe,
-                    enabled = busyId == null,
-                    shape = RoundedCornerShape(8.dp),
+            if (technique.probes.isNotEmpty()) {
+                Row(
+                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Text(if (running) "Đang chạy kiểm chứng..." else method.probeLabel, fontSize = 12.sp)
+                    technique.probes.forEach { probe ->
+                        val running = busyId == probe.id
+                        OutlinedButton(
+                            onClick = probe.onClick,
+                            enabled = busyId == null,
+                            shape = RoundedCornerShape(8.dp),
+                        ) {
+                            Text(if (running) "Đang chạy..." else probe.label, fontSize = 11.sp)
+                        }
+                    }
                 }
             }
         }
     }
 }
 
-private fun build18Methods(
+private fun build10Techniques(
     variant: Variant,
     policy: Policy,
     diagnostics: EngineDiagnostics,
     stats: OptimizationLiveStats,
     viewModel: AppViewModel,
-): List<MethodCardModel> {
+): List<TechniqueCardModel> {
     val opt = policy.optimized
     val isV3 = variant == Variant.V3
-    val cacheBudgetLabel = if (policy.memoryCacheBytes > 0) "${policy.memoryCacheBytes / (1024 * 1024)} MiB" else "Mặc định thư viện"
-    val memHitStr = stats.memoryCacheHitPct?.let { "$it% (${stats.memoryCacheHits}/${stats.memoryCacheHits + stats.memoryCacheMisses})" } ?: "Chưa có mẫu"
+    val cacheBudgetLabel = if (policy.memoryCacheBytes > 0) "${policy.memoryCacheBytes / (1024 * 1024)} MiB" else "Mặc định"
     val httpHitStr = stats.httpCacheHitPct?.let { "$it%" } ?: "Chưa có mẫu"
     val deferredCount = stats.componentInits.values.count { it.mode == ComponentInitMode.DEFERRED }
     val onDemandCount = stats.componentInits.values.count { it.mode == ComponentInitMode.ON_DEMAND }
-    val eagerCount = stats.componentInits.values.count { it.mode == ComponentInitMode.EAGER }
     val wm = stats.workManagerStatus
     val datasetStr = stats.datasetMeta?.let {
         "TB server: 360px=${formatBytes(it.avgBytes360)} · 720px=${formatBytes(it.avgBytes720)} · 1080px=${formatBytes(it.avgBytes1080)}"
     } ?: "Đang đọc metadata server..."
 
+    val k5ProbeText = buildList {
+        stats.etagProbe?.let { e ->
+            add("ETag: Lần 1 ${e.firstSource} (${formatBytes(e.firstBytes)}) → Lần 2 ${e.secondSource} (${formatBytes(e.secondBytes)})")
+        }
+        stats.dedupProbe?.let { d ->
+            add("Dedup: 8 yêu cầu đồng thời → ${d.actualNetworkCalls} gọi mạng · Gộp ${d.coalescedCount} (${d.elapsedMs}ms)")
+        }
+    }.takeIf { it.isNotEmpty() }?.joinToString("\n")
+
     return listOf(
-        // --- GROUP U (6) ---
-        MethodCardModel(
-            id = "U1",
-            group = MethodGroupFilter.UI,
-            name = "Lazy list + stable keys & contentType",
-            status = if (opt) MethodStatus.ACTIVE else MethodStatus.OFF,
-            differsFromV1 = opt,
-            configVsBaseline = if (opt) "Đang dùng itemKey(id) + contentType(hero/article) (V1: không key/type)" else "V1 Baseline: LazyColumn không khai báo key & contentType",
-            liveMetric = "Lượt bind item đã ghi nhận: ${stats.listItemBinds}",
-        ),
-        MethodCardModel(
-            id = "U2",
-            group = MethodGroupFilter.UI,
-            name = "Giảm recomposition & tách state",
-            status = if (opt) MethodStatus.ACTIVE else MethodStatus.OFF,
-            differsFromV1 = opt,
-            configVsBaseline = if (opt) "remember(ImageRequest) + snapshotFlow tách scroll (V1: tạo mới & đọc scroll trực tiếp)" else "V1 Baseline: tạo lại ImageRequest mỗi lần recompose, đọc scroll trực tiếp",
-            liveMetric = "Item compositions: ${stats.itemCompositions} · Feed recompositions: ${stats.feedScreenRecompositions}",
-        ),
-        MethodCardModel(
-            id = "U3",
-            group = MethodGroupFilter.UI,
-            name = "Image downsampling theo vùng hiển thị",
-            status = if (opt) MethodStatus.ACTIVE else MethodStatus.OFF,
-            differsFromV1 = opt,
-            configVsBaseline = if (opt) "Decode đúng khung hiển thị Precision.INEXACT (V1: Size.ORIGINAL 1080×720)" else "V1 Baseline: ép giải mã Size.ORIGINAL toàn bộ ảnh nguồn",
-            liveMetric = if (stats.lastDecodedWidth > 0)
-                "Ảnh gần nhất: decode ${stats.lastDecodedWidth}×${stats.lastDecodedHeight} px (~${stats.lastDecodedBitmapKiB} KB RAM bitmap)"
-            else "Cuộn Feed để quan sát kích thước bitmap decode thật",
-        ),
-        MethodCardModel(
-            id = "U4",
-            group = MethodGroupFilter.UI,
-            name = "Cache ảnh LRU / budget theo policy",
+        // --- Vấn đề 1: Mượt & Tốc độ hiển thị (K1–K3) ---
+        TechniqueCardModel(
+            id = "K1",
+            problem = ProblemFilter.SMOOTH,
+            name = "Phân trang cửa sổ trượt (Paging 3)",
             status = when {
-                !opt -> MethodStatus.FIXED
+                !opt -> MethodStatus.OFF
                 isV3 -> MethodStatus.ADAPTIVE
                 else -> MethodStatus.ACTIVE
             },
-            differsFromV1 = opt,
-            configVsBaseline = "Ngân sách RAM cache: $cacheBudgetLabel (V1: mặc định · V2: 32 MiB · V3: 64/32/16 MiB)",
-            liveMetric = "Đang dùng ${formatBytes(stats.memoryCacheUsedBytes)} / ${formatBytes(stats.memoryCacheMaxBytes)} · Memory Hit: $memHitStr",
+            configVsV1 = if (opt) "Paging 3 cửa sổ trượt · pageSize=${policy.pageSize} (V1: nạp Eager 100/lần tới 10.000 bài)" else "V1 Gốc: Nạp tuần tự toàn bộ 10.000 bài vào danh sách RAM",
+            liveMetric = "Bài đang giữ trong RAM: ${stats.loadedItemsCount} · Số trang đã gọi: ${stats.pagesFetched}",
         ),
-        MethodCardModel(
-            id = "U5",
-            group = MethodGroupFilter.UI,
-            name = "Adaptive animations (3 mức hiệu ứng)",
-            status = when (policy.animationLevel) {
-                AnimationLevel.OFF -> MethodStatus.OFF
-                AnimationLevel.REDUCED -> MethodStatus.LIMITED
-                AnimationLevel.FULL -> if (isV3) MethodStatus.ADAPTIVE else MethodStatus.FIXED
+        TechniqueCardModel(
+            id = "K2",
+            problem = ProblemFilter.SMOOTH,
+            name = "Khung xương Shimmer + Prefetch theo cuộn",
+            status = when {
+                !opt -> MethodStatus.OFF
+                isV3 -> MethodStatus.ADAPTIVE
+                else -> MethodStatus.ACTIVE
             },
-            differsFromV1 = policy.animationLevel != AnimationLevel.FULL,
-            configVsBaseline = "Mức hiện tại: ${animationLevelLabel(policy.animationLevel)} (V1: FULL · V2/Bal: REDUCED · Eco: OFF)",
-            liveMetric = "Bấm \"Mở rộng\" trên thẻ bài ở Feed để thấy rõ khác biệt spring / tween / tắt tức thì",
+            configVsV1 = if (opt) "Shimmer mượt khi chờ ảnh + tải trước ${policy.prefetchCount} ảnh kế tiếp, tự hủy khi đổi hướng (V1: nền tĩnh, prefetch=0)" else "V1 Gốc: Khung xám tĩnh, tắt hoàn toàn tải trước ảnh",
+            liveMetric = "Tải trước: ${stats.prefetchCompleted} · Đã dùng: ${stats.prefetchUsed} · Đã hủy: ${stats.prefetchCancelled} · Lãng phí: ${formatBytes(stats.prefetchWasteBytes)}",
         ),
-        MethodCardModel(
-            id = "U6",
-            group = MethodGroupFilter.UI,
-            name = "Lazy initialization khi khởi động",
-            status = if (stats.lazyInitEnabled) MethodStatus.ACTIVE else MethodStatus.OFF,
-            differsFromV1 = stats.lazyInitEnabled,
-            configVsBaseline = if (stats.lazyInitEnabled) "Khởi tạo lười theo nhu cầu cho Room/OkHttp/Retrofit/Coil/WorkManager (V1: Eager toàn bộ)" else "V1 Baseline: Khởi tạo Eager đồng loạt ngay lúc mở app",
-            liveMetric = "Startup data init: ${"%.2f".format(stats.startupInitMs)} ms · Eager=$eagerCount · Deferred=$deferredCount · OnDemand=$onDemandCount",
+        TechniqueCardModel(
+            id = "K3",
+            problem = ProblemFilter.SMOOTH,
+            name = "Đồ họa thích ứng 3 mức + Đo FPS/Jank thật",
+            status = when {
+                !opt -> MethodStatus.OFF
+                isV3 -> MethodStatus.ADAPTIVE
+                else -> MethodStatus.ACTIVE
+            },
+            configVsV1 = if (opt) "Stable key/contentType + snapshotFlow + Anim ${animationLevelLabel(policy.animationLevel)} (V1: không key, luôn FULL)" else "V1 Gốc: Không key/contentType, đọc scroll trực tiếp, luôn chạy hiệu ứng nặng",
+            liveMetric = if (stats.totalMeasuredFrames > 0)
+                "${"%.1f".format(stats.frameFps)} FPS · Frame p95: ${"%.1f".format(stats.frameP95Ms)} ms · Jank (>16,7ms): ${"%.1f".format(stats.frameJankPct)}% (${stats.totalMeasuredFrames} frames)"
+            else "Cuộn danh sách ở Tin mới để đo trực tiếp FPS & Jank từ Window.FrameMetrics",
         ),
 
-        // --- GROUP D (10) ---
-        MethodCardModel(
-            id = "D1",
-            group = MethodGroupFilter.DATA,
-            name = "Paging 3 + cursor pagination",
+        // --- Vấn đề 2: Tiết kiệm 4G & Mạng yếu (K4–K7) ---
+        TechniqueCardModel(
+            id = "K4",
+            problem = ProblemFilter.NETWORK,
+            name = "WebP đa độ phân giải thích ứng (1080/720/360px)",
             status = when {
                 !opt -> MethodStatus.OFF
                 isV3 -> MethodStatus.ADAPTIVE
                 else -> MethodStatus.ACTIVE
             },
-            differsFromV1 = opt,
-            configVsBaseline = if (opt) "Paging 3 cửa sổ giới hạn · pageSize=${policy.pageSize} (V1: nạp eager 100/lần tới 10.000 bài)" else "V1 Baseline: Nạp tuần tự toàn bộ 10.000 bài vào bộ nhớ",
-            liveMetric = "Bài đang giữ trong danh sách: ${stats.loadedItemsCount} · Số trang đã gọi: ${stats.pagesFetched}",
+            configVsV1 = "Đang tải: ${policy.imageWidth}px WebP (V1: luôn 1080px · V2: 720px · V3: 1080/720/360px)",
+            liveMetric = "TB phiên này: ${formatBytes(stats.avgWebpBytes)}/ảnh · Tiết kiệm ${formatBytes(stats.webpBaselineBytesSaved)} vs 1080px · $datasetStr",
         ),
-        MethodCardModel(
-            id = "D2",
-            group = MethodGroupFilter.DATA,
-            name = "Room composite index & đọc Offline",
-            status = MethodStatus.ACTIVE,
-            differsFromV1 = false,
-            configVsBaseline = "Index (publishedAt, id) trên saved_articles · đọc ngoại tuyến không cần mạng",
-            liveMetric = "Query gần nhất: ${"%.2f".format(stats.roomLastQueryMs)} ms · Plan: ${stats.roomQueryPlan}",
-            probeLabel = "Thử nhanh: Đo Room Index (1.000 dòng)",
-            probeResult = stats.roomIndexBench?.let { b ->
-                "Có Index: ${"%.2f".format(b.indexedMedianMs)} ms (${b.indexedPlan})\nKhông Index: ${"%.2f".format(b.unindexedMedianMs)} ms (${b.unindexedPlan})"
-            },
-            onProbe = viewModel::runRoomIndexDemo,
-        ),
-        MethodCardModel(
-            id = "D3",
-            group = MethodGroupFilter.DATA,
-            name = "Debounce tìm kiếm (300ms) + distinct",
+        TechniqueCardModel(
+            id = "K5",
+            problem = ProblemFilter.NETWORK,
+            name = "Đệm đĩa HTTP 64M + ETag 304 + Gộp Dedup",
             status = if (opt) MethodStatus.ACTIVE else MethodStatus.OFF,
-            differsFromV1 = opt,
-            configVsBaseline = if (opt) "trim → distinctUntilChanged → debounce(300ms) (V1: 0ms, bắn request mỗi ký tự)" else "V1 Baseline: Tắt debounce & distinct, gửi API ngay từng ký tự gõ",
-            liveMetric = "Phím gõ: ${stats.searchKeystrokes} · Request gửi: ${stats.searchRequestsSent} · Đã lọc thừa: ${stats.searchQueriesFiltered}",
+            configVsV1 = if (opt) "Disk Cache 64 MiB + ETag 304 (0 B) + SharedRequests gộp trùng (V1: no-store, gọi lặp)" else "V1 Gốc: Tắt HTTP cache (no-store) và tắt gộp request trùng",
+            liveMetric = "HTTP Hit: $httpHitStr · 304=${stats.http304Count} · Disk=${stats.httpCacheHits} · Dedup gộp=${stats.dedupCoalescedCount} · Net=${formatBytes(stats.networkBodyBytes)}",
+            probeResult = k5ProbeText,
+            probes = listOf(
+                ProbeAction("D4", "Thử ETag 304", viewModel::runEtagDemo),
+                ProbeAction("D5", "Bắn 8 request Dedup", viewModel::runDedupDemo),
+            ),
         ),
-        MethodCardModel(
-            id = "D4",
-            group = MethodGroupFilter.DATA,
-            name = "HTTP disk cache (64 MiB) & ETag 304",
-            status = if (opt) MethodStatus.ACTIVE else MethodStatus.OFF,
-            differsFromV1 = opt,
-            configVsBaseline = if (opt) "Bật OkHttp Cache 64 MiB + xác thực ETag If-None-Match (V1: no-cache, no-store)" else "V1 Baseline: Ép Cache-Control: no-cache, no-store mọi request",
-            liveMetric = "Hit: $httpHitStr · Disk=${stats.httpCacheHits} · 304=${stats.http304Count} · Net=${stats.httpNetworkCount} · Body=${formatBytes(stats.networkBodyBytes)} (Tiết kiệm ${formatBytes(stats.httpSavedBytes)})",
-            probeLabel = "Thử nhanh: Gọi lặp 2 lần kiểm tra ETag/304",
-            probeResult = stats.etagProbe?.let { e ->
-                "Lần 1: ${e.firstSource} (${formatBytes(e.firstBytes)}) → Lần 2: ${e.secondSource} (${formatBytes(e.secondBytes)})"
-            },
-            onProbe = viewModel::runEtagDemo,
-        ),
-        MethodCardModel(
-            id = "D5",
-            group = MethodGroupFilter.DATA,
-            name = "Request deduplication (gộp yêu cầu trùng)",
-            status = if (opt) MethodStatus.ACTIVE else MethodStatus.OFF,
-            differsFromV1 = opt,
-            configVsBaseline = if (opt) "SharedRequests dùng chung Deferred cho khóa trùng (V1: gửi song song riêng lẻ)" else "V1 Baseline: Tắt deduplication, mỗi consumer tự gọi mạng riêng",
-            liveMetric = "Tổng lượt gọi: ${stats.dedupTotalCalls} · Đã gộp trùng: ${stats.dedupCoalescedCount}",
-            probeLabel = "Thử nhanh: Bắn 8 request cùng ID 9999",
-            probeResult = stats.dedupProbe?.let { d ->
-                "8 consumer đồng thời → ${d.actualNetworkCalls} gọi mạng thật · Gộp ${d.coalescedCount} yêu cầu (${d.elapsedMs} ms)"
-            },
-            onProbe = viewModel::runDedupDemo,
-        ),
-        MethodCardModel(
-            id = "D6",
-            group = MethodGroupFilter.DATA,
-            name = "Prefetch ảnh có giới hạn theo ngữ cảnh",
-            status = when {
-                !opt || policy.prefetchCount == 0 -> MethodStatus.OFF
-                isV3 -> MethodStatus.ADAPTIVE
-                else -> MethodStatus.ACTIVE
-            },
-            differsFromV1 = policy.prefetchCount > 0 || isV3,
-            configVsBaseline = "Hạn mức prefetch: ${policy.prefetchCount} ảnh kế tiếp (V1: 0 · V2: 4 · V3: 10/4/2/0)",
-            liveMetric = "Đã tải trước: ${stats.prefetchCompleted} · Đã dùng: ${stats.prefetchUsed} (${stats.prefetchUsePct?.let { "$it%" } ?: "N/A"}) · Đã hủy: ${stats.prefetchCancelled} · Lãng phí: ${formatBytes(stats.prefetchWasteBytes)}",
-        ),
-        MethodCardModel(
-            id = "D7",
-            group = MethodGroupFilter.DATA,
-            name = "Concurrency limiter & ưu tiên foreground",
+        TechniqueCardModel(
+            id = "K6",
+            problem = ProblemFilter.NETWORK,
+            name = "Priority Concurrency Gate + Hủy prefetch nhường bài",
             status = when {
                 !opt -> MethodStatus.OFF
                 isV3 -> MethodStatus.ADAPTIVE
                 else -> MethodStatus.ACTIVE
             },
-            differsFromV1 = opt,
-            configVsBaseline = if (opt) "RequestGate giới hạn tối đa ${policy.maxConcurrentRequests} request + nhường foreground (V1: không gate)" else "V1 Baseline: Không giới hạn RequestGate, dùng mặc định OkHttp",
-            liveMetric = "Đang chạy: ${stats.activeRequests}/${if (opt) policy.maxConcurrentRequests else "∞"} · Đỉnh: ${stats.peakActiveRequests} · Hàng đợi max: ${stats.maxQueuedRequests} · Hủy prefetch nhường: ${stats.preemptedPrefetches}",
-            probeLabel = "Thử nhanh: Bắn 10 ảnh song song kiểm tra Gate",
+            configVsV1 = if (opt) "RequestGate giới hạn ${policy.maxConcurrentRequests} luồng + ưu tiên bài người dùng bấm (V1: không gate)" else "V1 Gốc: Bắn song song không kiểm soát hàng đợi, dễ kẹt Head-of-Line",
+            liveMetric = "Đang chạy: ${stats.activeRequests}/${if (opt) policy.maxConcurrentRequests else "∞"} · Đỉnh: ${stats.peakActiveRequests} · Chờ max: ${stats.maxQueuedRequests} · Hủy pre nhường: ${stats.preemptedPrefetches}",
             probeResult = stats.concurrencyProbe?.let { c ->
                 val lim = if (c.configuredLimit > 0) "${c.configuredLimit}" else "Không gate"
-                "10 request song song → Đỉnh thực tế: ${c.observedPeakActive} / Giới hạn: $lim · Hàng đợi max: ${c.observedMaxQueued} (${c.elapsedMs} ms)"
+                "Bắn ${c.totalLaunched} ảnh → Đỉnh thực tế: ${c.observedPeakActive} / Giới hạn: $lim · Hàng đợi max: ${c.observedMaxQueued} (${c.elapsedMs}ms)"
             },
-            onProbe = viewModel::runConcurrencyDemo,
+            probes = listOf(ProbeAction("D7", "Bắn 10 ảnh kiểm tra Gate", viewModel::runConcurrencyDemo)),
         ),
-        MethodCardModel(
-            id = "D8",
-            group = MethodGroupFilter.DATA,
-            name = "Coroutine Dispatchers.IO & cancellation",
-            status = MethodStatus.ACTIVE,
-            differsFromV1 = isV3,
-            configVsBaseline = "Tác vụ mạng/DB chạy hoàn toàn trên Dispatchers.IO; tự hủy khi đổi truy vấn/màn hình/hạ cấp V3",
-            liveMetric = "Tác vụ trên IO: ${stats.ioDispatcherCalls} · Request đã hủy chủ động: ${stats.cancelledRequests} · IO trên Main: 0",
-        ),
-        MethodCardModel(
-            id = "D9",
-            group = MethodGroupFilter.DATA,
-            name = "WorkManager unique periodic sync + batch",
-            status = if (isV3) MethodStatus.ADAPTIVE else MethodStatus.FIXED,
-            differsFromV1 = policy.syncMinutes != 15L,
-            configVsBaseline = "Chu kỳ hiện tại: ${policy.syncMinutes} phút (V1: 15p · V2: 30p · V3: 15/30/60p, duy nhất 1 lịch)",
-            liveMetric = "Trạng thái WorkManager: ${wm.state} · Số lịch duy nhất: ${wm.uniqueWorkCount} · Chu kỳ đăng ký: ${wm.intervalMinutes} phút",
-        ),
-        MethodCardModel(
-            id = "D10",
-            group = MethodGroupFilter.DATA,
-            name = "WebP đa kích thước phía server (360/720/1080)",
-            status = when {
-                policy.imageWidth < 1080 -> if (isV3) MethodStatus.ADAPTIVE else MethodStatus.ACTIVE
-                isV3 -> MethodStatus.ADAPTIVE
-                else -> MethodStatus.FIXED
-            },
-            differsFromV1 = policy.imageWidth != 1080,
-            configVsBaseline = "Độ phân giải đang tải: ${policy.imageWidth}px WebP (V1/Perf: 1080px · V2/Bal: 720px · Eco: 360px)",
-            liveMetric = "TB phiên này: ${formatBytes(stats.avgWebpBytes)}/ảnh · Đã tiết kiệm ${formatBytes(stats.webpBaselineBytesSaved)} so với 1080px · $datasetStr",
+        TechniqueCardModel(
+            id = "K7",
+            problem = ProblemFilter.NETWORK,
+            name = "Tìm kiếm tức thì chống nháy (Debounce 300ms + Hủy cũ)",
+            status = if (opt) MethodStatus.ACTIVE else MethodStatus.OFF,
+            configVsV1 = if (opt) "trim → distinct → debounce(300ms) + flatMapLatest hủy truy vấn cũ (V1: 0ms mỗi phím)" else "V1 Gốc: Gửi API ngay sau từng ký tự gõ làm màn hình nháy liên tục",
+            liveMetric = "Phím gõ: ${stats.searchKeystrokes} · Request gửi: ${stats.searchRequestsSent} · Đã lọc thừa: ${stats.searchQueriesFiltered} · Đã hủy: ${stats.cancelledRequests}",
         ),
 
-        // --- GROUP A (2) ---
-        MethodCardModel(
-            id = "A1",
-            group = MethodGroupFilter.ADAPTIVE,
-            name = "Rule-based adaptive profiles & ràng buộc mạng",
-            status = if (isV3) MethodStatus.ADAPTIVE else MethodStatus.OFF,
-            differsFromV1 = isV3,
-            configVsBaseline = if (isV3) "BẬT: Tự chọn Performance / Balanced / Eco + ràng buộc Slow/Metered/Offline" else "${variant.name}: TẮT điều phối thích ứng ngữ cảnh",
-            liveMetric = "Profile: ${policy.mode} · Lý do: ${reasonDisplayVi(policy.reason)} · Eval: ${"%.3f".format(diagnostics.lastEvalDurationMs)} ms",
+        // --- Vấn đề 3: RAM, Pin & Tự thích ứng (K8–K10) ---
+        TechniqueCardModel(
+            id = "K8",
+            problem = ProblemFilter.RESOURCE,
+            name = "Pipeline ảnh tiết kiệm RAM (Sub-sample + Hardware / RGB_565)",
+            status = when {
+                !opt -> MethodStatus.OFF
+                policy.mode == Mode.ECO -> MethodStatus.ADAPTIVE
+                else -> MethodStatus.ACTIVE
+            },
+            configVsV1 = when {
+                !opt -> "V1 Gốc: Size.ORIGINAL (1080×720) + ARGB_8888 phần mềm (~3 MB RAM/ảnh)"
+                policy.mode == Mode.ECO -> "V3 ECO: Sub-sample đúng khung + RGB_565 (2 byte/px → giảm ~20× RAM bitmap so với V1!)"
+                else -> "V2/V3: Sub-sample đúng khung + Hardware Bitmap (GraphicBuffer GPU, giảm ~10× RAM)"
+            },
+            liveMetric = if (stats.lastDecodedWidth > 0)
+                "Gần nhất: ${stats.lastBitmapConfig} · decode ${stats.lastDecodedWidth}×${stats.lastDecodedHeight} (~${stats.lastDecodedBitmapKiB} KB RAM bitmap)"
+            else "Cuộn Feed để quan sát định dạng Bitmap và dung lượng RAM decode thật",
         ),
-        MethodCardModel(
-            id = "A2",
-            group = MethodGroupFilter.ADAPTIVE,
-            name = "Hysteresis (2/3 mẫu) + Cooldown 30s + Biên pin",
+        TechniqueCardModel(
+            id = "K9",
+            problem = ProblemFilter.RESOURCE,
+            name = "Thu hồi RAM chủ động (onTrimMemory) + Dynamic LRU + Lazy Init",
+            status = when {
+                !opt -> MethodStatus.OFF
+                isV3 -> MethodStatus.ADAPTIVE
+                else -> MethodStatus.ACTIVE
+            },
+            configVsV1 = if (opt) "Khởi tạo Lazy + LRU $cacheBudgetLabel + chủ động thu hồi cache khi thiếu RAM (V1: Eager, không thu hồi)" else "V1 Gốc: Khởi tạo Eager đồng loạt lúc mở app, không thu hồi cache khi thiếu RAM",
+            liveMetric = "Java Heap: ${"%.1f".format(stats.javaHeapUsedMiB)}/${"%.0f".format(stats.javaHeapMaxMiB)} MiB · Native: ${"%.1f".format(stats.nativeHeapMiB)} MiB · LRU: ${formatBytes(stats.memoryCacheUsedBytes)} · Evict: ${stats.memoryTrimEvictions} (${formatBytes(stats.memoryBytesReclaimed)}) · Startup: ${"%.1f".format(stats.startupInitMs)}ms (Def=$deferredCount/OnDemand=$onDemandCount)",
+            probes = listOf(ProbeAction("K9_TRIM", "Giả lập áp lực RAM (onTrimMemory)", viewModel::triggerMemoryTrimDemo)),
+        ),
+        TechniqueCardModel(
+            id = "K10",
+            problem = ProblemFilter.RESOURCE,
+            name = "Điều phối thích ứng ngữ cảnh + Hysteresis + Power WorkManager",
             status = if (isV3) MethodStatus.ADAPTIVE else MethodStatus.OFF,
-            differsFromV1 = isV3,
-            configVsBaseline = if (isV3) "Khẩn cấp hạ ngay · Hạ thường 2 mẫu · Nâng cấp 3 mẫu + 30s cooldown + biên pin >25%/45%" else "${variant.name}: TẮT chống dao động mode",
-            liveMetric = "Đổi mode: ${diagnostics.modeSwitches} · Đã chặn dao động: ${diagnostics.suppressedOscillations} · Cooldown còn: ${(diagnostics.cooldownRemainingMs + 999L) / 1000L}s",
+            configVsV1 = if (isV3) "BẬT: Phản ứng 0ms với Battery Saver thật, Hysteresis 2/3 + Cooldown 30s, WorkManager ${policy.syncMinutes}p (${wm.constraintsLabel})" else "${variant.name}: TẮT điều phối thích ứng ngữ cảnh (WorkManager ${policy.syncMinutes}p · ${wm.constraintsLabel})",
+            liveMetric = "Mode: ${policy.mode} · Đổi: ${diagnostics.modeSwitches} · Chặn dao động: ${diagnostics.suppressedOscillations} · Lịch Sync: ${wm.uniqueWorkCount} (${wm.state})",
         ),
     )
 }
@@ -1018,14 +867,14 @@ private fun FiveModeComparisonCard(variant: Variant, mode: Mode) {
     val headers = listOf("Thông số", "V1", "V2", "V3-P", "V3-B", "V3-E")
     val rows = listOf(
         listOf("Ảnh WebP", "1080", "720", "1080", "720", "360"),
+        listOf("Bitmap", "8888", "HW", "HW", "HW", "565"),
         listOf("Paging", "Eager", "20", "40", "20", "10"),
-        listOf("RAM Cache", "Def", "32M", "64M", "32M", "16M"),
+        listOf("RAM LRU", "Def", "32M", "64M", "32M", "16M"),
         listOf("Prefetch", "0", "4", "10", "4", "0"),
-        listOf("Concurrency", "∞", "4", "6", "4", "2"),
+        listOf("Gate Req", "∞", "4", "6", "4", "2"),
         listOf("Animation", "FULL", "RED", "FULL", "RED", "OFF"),
-        listOf("Sync (phút)", "15", "30", "15", "30", "60"),
-        listOf("HTTP/Dedup", "Tắt", "Bật", "Bật", "Bật", "Bật"),
-        listOf("A1/A2", "Tắt", "Tắt", "Bật", "Bật", "Bật"),
+        listOf("Sync Pin", "15p", "30+P", "15+P", "30+P", "60+W"),
+        listOf("Thích ứng", "Tắt", "Tắt", "Bật", "Bật", "Bật"),
     )
 
     Card(
@@ -1034,7 +883,7 @@ private fun FiveModeComparisonCard(variant: Variant, mode: Mode) {
         shape = RoundedCornerShape(12.dp),
     ) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("3. Bảng đối chiếu 5 chế độ (cột đang chạy được tô nổi)", style = MaterialTheme.typography.titleMedium)
+            Text("3. Bảng đối chiếu 5 chế độ (cột đang chạy tô nổi)", style = MaterialTheme.typography.titleMedium)
             Row(Modifier.fillMaxWidth()) {
                 headers.forEachIndexed { idx, title ->
                     val isActive = idx - 1 == activeCol
@@ -1075,8 +924,10 @@ private fun FiveModeComparisonCard(variant: Variant, mode: Mode) {
 @Composable
 private fun LabActionsCard(
     hudEnabled: Boolean,
+    demoSlow3g: Boolean,
     automatedRun: Boolean,
     onToggleHud: () -> Unit,
+    onToggleDemo3g: () -> Unit,
     onExport: () -> Unit,
     onResetImageCache: () -> Unit,
     onResetAllData: () -> Unit,
@@ -1087,8 +938,19 @@ private fun LabActionsCard(
         shape = RoundedCornerShape(12.dp),
     ) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("4. Công cụ thí nghiệm & Xuất dữ liệu", style = MaterialTheme.typography.titleMedium)
+            Text("4. Công cụ Demo & Xuất dữ liệu", style = MaterialTheme.typography.titleMedium)
             if (!automatedRun) {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Mô phỏng mạng 3G yếu (~800 Kbps · 220ms)", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium)
+                        Text("Giúp thấy rõ bằng mắt sự khác biệt tải ảnh 1080 vs 360px, Shimmer, Cache & Search", style = MaterialTheme.typography.labelSmall, color = EditorialColors.InkMuted)
+                    }
+                    Switch(checked = demoSlow3g, onCheckedChange = { onToggleDemo3g() })
+                }
                 Row(
                     Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -1125,12 +987,17 @@ private fun policyDiffs(old: Policy?, next: Policy): List<String> {
     if (old == null) return emptyList()
     return buildList {
         if (old.imageWidth != next.imageWidth) add("Ảnh: ${old.imageWidth}→${next.imageWidth}px")
+        if (old.mode != next.mode && (old.mode == Mode.ECO || next.mode == Mode.ECO)) {
+            val oldBmp = if (old.mode == Mode.ECO) "RGB_565" else "HARDWARE"
+            val newBmp = if (next.mode == Mode.ECO) "RGB_565" else "HARDWARE"
+            add("Bitmap: $oldBmp→$newBmp")
+        }
         if (old.pageSize != next.pageSize) add("Page: ${old.pageSize}→${next.pageSize}")
         if (old.memoryCacheBytes != next.memoryCacheBytes) {
             add("Cache: ${old.memoryCacheBytes / (1024 * 1024)}→${next.memoryCacheBytes / (1024 * 1024)}MiB")
         }
         if (old.prefetchCount != next.prefetchCount) add("Prefetch: ${old.prefetchCount}→${next.prefetchCount}")
-        if (old.maxConcurrentRequests != next.maxConcurrentRequests) add("Req: ${old.maxConcurrentRequests}→${next.maxConcurrentRequests}")
+        if (old.maxConcurrentRequests != next.maxConcurrentRequests) add("Gate: ${old.maxConcurrentRequests}→${next.maxConcurrentRequests}")
         if (old.animationLevel != next.animationLevel) add("Anim: ${old.animationLevel}→${next.animationLevel}")
         if (old.syncMinutes != next.syncMinutes) add("Sync: ${old.syncMinutes}→${next.syncMinutes}p")
         if (old.allowNetwork != next.allowNetwork) add("Mạng: ${if (old.allowNetwork) "BẬT" else "TẮT"}→${if (next.allowNetwork) "BẬT" else "TẮT"}")

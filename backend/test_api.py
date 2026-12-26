@@ -152,6 +152,15 @@ class NewsApiTest(unittest.TestCase):
             _, headers, _ = self.request(route, params)
             status, _, body = self.request(route, params, {"If-None-Match": headers["ETag"]})
             self.assertEqual((status, body), (304, b""))
+        # Verify optional 3G demo throttle preserves exact payload and 304 behavior
+        status_3g, headers_3g, body_3g = self.request("/v1/images/1", {"width": 360}, {"X-Demo-Throttle": "3g"})
+        self.assertEqual(status_3g, 200)
+        self.assertEqual(len(body_3g), sizes[0])
+        status_304, _, body_304 = self.request(
+            "/v1/images/1", {"width": 360},
+            {"If-None-Match": headers_3g["ETag"], "X-Demo-Throttle": "3g"},
+        )
+        self.assertEqual((status_304, body_304), (304, b""))
 
     def test_manifest_matches_exports(self):
         from contextlib import closing

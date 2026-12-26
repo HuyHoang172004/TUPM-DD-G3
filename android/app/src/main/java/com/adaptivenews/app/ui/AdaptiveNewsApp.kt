@@ -1,10 +1,18 @@
 package com.adaptivenews.app.ui
 
+import android.graphics.Bitmap
 import android.os.SystemClock
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -71,11 +79,14 @@ import androidx.paging.compose.itemKey
 import coil3.compose.AsyncImage
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
+import coil3.request.allowHardware
+import coil3.request.bitmapConfig
 import coil3.request.crossfade
 import coil3.size.Precision
 import coil3.size.Size
 import com.adaptivenews.app.core.contract.AnimationLevel
 import com.adaptivenews.app.core.contract.ArticleSummary
+import com.adaptivenews.app.core.contract.Mode
 import com.adaptivenews.app.core.contract.Policy
 import com.adaptivenews.app.core.contract.Variant
 import com.adaptivenews.app.data.NewsImageUrls
@@ -96,6 +107,8 @@ fun AdaptiveNewsApp(
     val diagnostics by viewModel.controller.diagnostics.collectAsState()
     val stats by viewModel.metrics.stats.collectAsState()
     val hudEnabled by viewModel.hudEnabled.collectAsState()
+    val selectedHudMethod by viewModel.selectedHudMethod.collectAsState()
+    val demoSlow3g by viewModel.demoSlow3g.collectAsState()
     val context = LocalContext.current
     val imageLoader = remember(policy.memoryCacheBytes, viewModel.newsData.imageCalls) {
         ImageLoaderHolder.get(
@@ -116,8 +129,12 @@ fun AdaptiveNewsApp(
                     diagnostics = diagnostics,
                     stats = stats,
                     hudEnabled = hudEnabled,
+                    demoSlow3g = demoSlow3g,
                     automatedRun = viewModel.automatedRun,
+                    selectedMethod = selectedHudMethod,
+                    onSelectMethod = viewModel::selectHudMethod,
                     onToggleHud = viewModel::toggleHud,
+                    onToggleDemo3g = viewModel::toggleDemoSlow3g,
                     onOpenLab = { viewModel.navigate(AppScreen.LAB) },
                 )
             },
@@ -196,7 +213,7 @@ private fun AppScreen.label() = when (this) {
     AppScreen.FEED -> "Tin mới"
     AppScreen.SEARCH -> "Tìm kiếm"
     AppScreen.SAVED -> "Đã lưu"
-    AppScreen.LAB -> "Lab 18"
+    AppScreen.LAB -> "Lab"
     AppScreen.DETAIL -> "Chi tiết"
 }
 
@@ -302,11 +319,11 @@ private fun FeedScreen(
                         hudEnabled = hudEnabled,
                         imageInfo = imageMetaMap[article.id],
                         onComposed = { if (hudEnabled) viewModel.metrics.onItemComposed() },
-                        onImageVisible = { elapsed, cacheSource, decW, decH ->
+                        onImageVisible = { elapsed, cacheSource, decW, decH, bmpCfg ->
                             viewModel.imageDisplayed(article, policy.imageWidth)
                             val (used, max) = ImageLoaderHolder.cacheStats()
                             viewModel.metrics.onImageRendered(
-                                article.id, policy.imageWidth, decW, decH, cacheSource, used, max,
+                                article.id, policy.imageWidth, decW, decH, cacheSource, used, max, bmpCfg,
                             )
                             viewModel.telemetry.record(
                                 "image_visible", mode = policy.mode.name,
@@ -369,11 +386,11 @@ private fun FeedScreen(
                                 hudEnabled = hudEnabled,
                                 imageInfo = imageMetaMap[article.id],
                                 onComposed = { if (hudEnabled) viewModel.metrics.onItemComposed() },
-                                onImageVisible = { elapsed, cacheSource, decW, decH ->
+                                onImageVisible = { elapsed, cacheSource, decW, decH, bmpCfg ->
                                     viewModel.imageDisplayed(article, policy.imageWidth)
                                     val (used, max) = ImageLoaderHolder.cacheStats()
                                     viewModel.metrics.onImageRendered(
-                                        article.id, policy.imageWidth, decW, decH, cacheSource, used, max,
+                                        article.id, policy.imageWidth, decW, decH, cacheSource, used, max, bmpCfg,
                                     )
                                     viewModel.telemetry.record(
                                         "image_visible", mode = policy.mode.name,
@@ -468,7 +485,7 @@ private fun EditorialArticleItem(
     hudEnabled: Boolean,
     imageInfo: ImageLoadInfo?,
     onComposed: () -> Unit,
-    onImageVisible: (Long, String, Int, Int) -> Unit,
+    onImageVisible: (Long, String, Int, Int, String) -> Unit,
     onClick: () -> Unit,
 ) {
     if (hudEnabled) {
@@ -653,7 +670,7 @@ private fun ArticleImage(
     hudEnabled: Boolean,
     imageInfo: ImageLoadInfo?,
     compactBadge: Boolean,
-    onImageVisible: (Long, String, Int, Int) -> Unit,
+    onImageVisible: (Long, String, Int, Int, String) -> Unit,
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
@@ -664,40 +681,62 @@ private fun ArticleImage(
         AnimationLevel.REDUCED -> 100
         AnimationLevel.OFF -> 0
     }
-    val boundAt = remember(article.id, policy.imageWidth) { SystemClock.elapsedRealtime() }
-    var logged by remember(article.id, policy.imageWidth) { mutableStateOf(false) }
+    val bitmapConfigLabel = when {
+        !policy.optimized -> "ARGB_8888"
+        policy.mode == Mode.ECO -> "RGB_565"
+        else -> "HARDWARE"
+    }
+    val boundAt = remember(article.id, policy.imageWidth, bitmapConfigLabel) { SystemClock.elapsedRealtime() }
+    var logged by remember(article.id, policy.imageWidth, bitmapConfigLabel) { mutableStateOf(false) }
     val url = imageUrls.url(article, policy.imageWidth).toString()
 
-    // U2 & U3 contrast:
-    // - V1 (!optimized): builds ImageRequest directly (no remember) and decodes Size.ORIGINAL (full 1080px bitmap).
-    // - V2/V3 (optimized): remembers ImageRequest and downsamples strictly to target display pixel bounds.
+    // M2 Graphics Pipeline contrast:
+    // - V1 (!optimized): Size.ORIGINAL + software ARGB_8888 (4 bytes/px, ~3MB/thumbnail)
+    // - V2 & V3 Perf/Bal: View-bounded subsampling + Hardware Bitmap (GPU GraphicBuffer)
+    // - V3 ECO: View-bounded subsampling + RGB_565 (2 bytes/px -> 50% less bitmap RAM!)
     val request = if (policy.optimized) {
-        remember(url, targetWidthPx, targetHeightPx, policy.allowNetwork, crossfadeMs) {
-            ImageRequest.Builder(context)
+        remember(url, targetWidthPx, targetHeightPx, policy.allowNetwork, crossfadeMs, bitmapConfigLabel) {
+            val builder = ImageRequest.Builder(context)
                 .data(url)
                 .size(Size(targetWidthPx, targetHeightPx))
                 .precision(Precision.INEXACT)
                 .crossfade(crossfadeMs)
                 .networkCachePolicy(if (policy.allowNetwork) CachePolicy.ENABLED else CachePolicy.DISABLED)
-                .build()
+            if (policy.mode == Mode.ECO) {
+                builder.allowHardware(false).bitmapConfig(Bitmap.Config.RGB_565)
+            } else {
+                builder.allowHardware(true)
+            }
+            builder.build()
         }
     } else {
         ImageRequest.Builder(context)
             .data(url)
             .size(Size.ORIGINAL)
+            .allowHardware(false)
+            .bitmapConfig(Bitmap.Config.ARGB_8888)
             .crossfade(crossfadeMs)
             .networkCachePolicy(if (policy.allowNetwork) CachePolicy.ENABLED else CachePolicy.DISABLED)
             .build()
     }
 
+    var isLoadingImage by remember(url) { mutableStateOf(true) }
+    val showShimmer = policy.optimized && policy.animationLevel != AnimationLevel.OFF && isLoadingImage
+
     Box(modifier = modifier.clip(RoundedCornerShape(6.dp)).background(EditorialColors.PaperCanvas)) {
+        if (showShimmer) {
+            ShimmerSkeletonBox(Modifier.fillMaxSize())
+        }
         AsyncImage(
             model = request,
             imageLoader = imageLoader,
             contentDescription = article.title,
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize(),
+            onLoading = { isLoadingImage = true },
+            onError = { isLoadingImage = false },
             onSuccess = { state ->
+                isLoadingImage = false
                 val decW = state.result.image.width
                 val decH = state.result.image.height
                 if (!logged) {
@@ -707,6 +746,7 @@ private fun ArticleImage(
                         state.result.dataSource.name,
                         decW,
                         decH,
+                        bitmapConfigLabel,
                     )
                 }
             },
@@ -720,6 +760,30 @@ private fun ArticleImage(
             )
         }
     }
+}
+
+@Composable
+private fun ShimmerSkeletonBox(modifier: Modifier = Modifier) {
+    val transition = rememberInfiniteTransition(label = "shimmer")
+    val shift by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 700f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 950, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart,
+        ),
+        label = "shimmer_shift",
+    )
+    val brush = Brush.linearGradient(
+        colors = listOf(
+            Color(0xFFEAEAEA),
+            Color(0xFFF7F7F7),
+            Color(0xFFEAEAEA),
+        ),
+        start = Offset(shift - 250f, 0f),
+        end = Offset(shift, 220f),
+    )
+    Box(modifier.background(brush))
 }
 
 @Composable
@@ -802,10 +866,10 @@ private fun DetailScreen(
                     hudEnabled = hudEnabled,
                     imageInfo = imgInfo,
                     compactBadge = false,
-                    onImageVisible = { _, cacheSource, decW, decH ->
+                    onImageVisible = { _, cacheSource, decW, decH, bmpCfg ->
                         val (used, max) = ImageLoaderHolder.cacheStats()
                         viewModel.metrics.onImageRendered(
-                            article.article.id, policy.imageWidth, decW, decH, cacheSource, used, max,
+                            article.article.id, policy.imageWidth, decW, decH, cacheSource, used, max, bmpCfg,
                         )
                     },
                 )
@@ -904,7 +968,7 @@ private fun SavedScreen(
                     hudEnabled = hudEnabled,
                     imageInfo = imageMetaMap[detail.article.id],
                     onComposed = { if (hudEnabled) viewModel.metrics.onItemComposed() },
-                    onImageVisible = { _, _, _, _ -> },
+                    onImageVisible = { _, _, _, _, _ -> },
                     onClick = { viewModel.openArticle(detail.article.id) },
                 )
             }

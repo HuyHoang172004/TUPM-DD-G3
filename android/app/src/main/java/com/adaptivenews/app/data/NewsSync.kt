@@ -10,6 +10,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerFactory
 import androidx.work.WorkerParameters
+import com.adaptivenews.app.core.contract.Mode
 import com.adaptivenews.app.core.contract.PolicyProvider
 import com.adaptivenews.app.telemetry.OptimizationMetricsStore
 import com.adaptivenews.app.telemetry.WorkManagerStatus
@@ -22,6 +23,12 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.json.JSONException
 
+private data class SyncScheduleKey(
+    val minutes: Long,
+    val batteryNotLow: Boolean,
+    val unmeteredOnly: Boolean,
+)
+
 internal fun scheduleNewsSync(
     context: Context,
     policies: PolicyProvider,
@@ -29,37 +36,53 @@ internal fun scheduleNewsSync(
     metrics: OptimizationMetricsStore? = null,
 ) = scope.launch {
     val manager = WorkManager.getInstance(context)
-    val constraints = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
 
-    // Observe real WorkManager state for D9 live visibility
     launch {
         manager.getWorkInfosForUniqueWorkFlow("news-feed-sync").collect { infos ->
             val active = infos.filter { !it.state.isFinished }
             val primary = active.firstOrNull() ?: infos.firstOrNull()
+            val prev = metrics?.stats?.value?.workManagerStatus
             metrics?.onWorkManagerUpdate(
                 WorkManagerStatus(
                     state = primary?.state?.name ?: "NONE",
                     uniqueWorkCount = active.size,
                     intervalMinutes = policies.policy.value.syncMinutes,
-                    lastSyncedBatchCount = metrics.stats.value.workManagerStatus.lastSyncedBatchCount,
+                    lastSyncedBatchCount = prev?.lastSyncedBatchCount ?: 0,
+                    constraintsLabel = prev?.constraintsLabel ?: "Mạng bất kỳ",
                 )
             )
         }
     }
 
-    policies.policy.map { it.syncMinutes }.distinctUntilChanged().collect { minutes ->
-        val request = PeriodicWorkRequestBuilder<NewsSyncWorker>(minutes, TimeUnit.MINUTES)
-            .setInitialDelay(minutes, TimeUnit.MINUTES)
+    policies.policy.map { p ->
+        SyncScheduleKey(
+            minutes = p.syncMinutes,
+            batteryNotLow = p.optimized,
+            unmeteredOnly = p.optimized && p.mode == Mode.ECO,
+        )
+    }.distinctUntilChanged().collect { cfg ->
+        val constraints = Constraints.Builder()
+            .setRequiredNetworkType(if (cfg.unmeteredOnly) NetworkType.UNMETERED else NetworkType.CONNECTED)
+            .setRequiresBatteryNotLow(cfg.batteryNotLow)
+            .build()
+        val request = PeriodicWorkRequestBuilder<NewsSyncWorker>(cfg.minutes, TimeUnit.MINUTES)
+            .setInitialDelay(cfg.minutes, TimeUnit.MINUTES)
             .setConstraints(constraints)
             .build()
         manager.enqueueUniquePeriodicWork("news-feed-sync", ExistingPeriodicWorkPolicy.UPDATE, request)
+        val label = when {
+            cfg.unmeteredOnly && cfg.batteryNotLow -> "Pin không yếu · Chỉ Wi-Fi"
+            cfg.batteryNotLow -> "Pin không yếu · Có mạng"
+            else -> "Mạng bất kỳ (V1)"
+        }
         val prev = metrics?.stats?.value?.workManagerStatus
         metrics?.onWorkManagerUpdate(
             WorkManagerStatus(
                 state = prev?.state?.takeIf { it != "CHƯA LÊN LỊCH" } ?: "ENQUEUED",
                 uniqueWorkCount = maxOf(1, prev?.uniqueWorkCount ?: 1),
-                intervalMinutes = minutes,
+                intervalMinutes = cfg.minutes,
                 lastSyncedBatchCount = prev?.lastSyncedBatchCount ?: 0,
+                constraintsLabel = label,
             )
         )
     }

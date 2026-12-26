@@ -40,11 +40,17 @@ class NewsData(
     onArticleNetworkSuccess: (Long) -> Unit = {},
     val metrics: OptimizationMetricsStore = OptimizationMetricsStore(initialEnabled = true),
 ) {
+    @Volatile
+    var demoSlow3gEnabled: Boolean = false
     private val app = context.applicationContext
     private val lazyInit: Boolean = policies.policy.value.optimized
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val usage = PrefetchUsage(telemetry, metrics)
-    private val transport = NewsTransport(policies, telemetry, usage, onArticleNetworkSuccess, metrics = metrics)
+    private val transport = NewsTransport(
+        policies, telemetry, usage, onArticleNetworkSuccess,
+        metrics = metrics,
+        demoSlow3g = { demoSlow3gEnabled },
+    )
 
     private val httpCacheDelegate = lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
         timedComponent("HTTP Cache (64 MiB)") {

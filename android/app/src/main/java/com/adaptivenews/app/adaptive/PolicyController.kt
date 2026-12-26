@@ -53,7 +53,16 @@ class PolicyController(
     init {
         scope.launch {
             monitor.snapshots.collect { real ->
+                val powerSaveToggled = lastReal != null && real.powerSave != lastReal?.powerSave
                 lastReal = real
+                if (powerSaveToggled && simulated != null) {
+                    // User explicitly toggled real Android Battery Saver: switch back to real sensor immediately.
+                    sequenceJob?.cancel()
+                    mutableSequenceRunning.value = false
+                    simulatedJob?.cancel()
+                    simulatedJob = null
+                    simulated = null
+                }
                 if (simulated == null) apply(real, "real")
             }
         }
